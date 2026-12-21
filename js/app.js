@@ -498,5 +498,5 @@ let parT=0;addEventListener('scroll',()=>{if(parT)return;parT=requestAnimationFr
 St.on(softRender);
 function start(saved){if(saved&&saved.view)ui=saved;else if(!St.setting('seenIntro'))ui={view:'intro',step:0};render();H?.snapshot?.(()=>ui);St.init()}
 H?.ready?H.ready(start):start(H?.data??{});
-if('serviceWorker'in navigator&&!window.claude&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&!window.claude&&location.protocol==='https:'){const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded&&ui.view!=='encounter'&&ui.view!=='log'){reloaded=true;location.reload()}})}
 }
