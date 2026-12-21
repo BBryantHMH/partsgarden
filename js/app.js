@@ -411,7 +411,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)][0];
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied');return true}catch(e){toast('Couldn\'t copy. Select the text instead.');return false}}
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button,[data-go],[data-part],label[for=imp],#giftTap');if(!b)return;const d=b.dataset,e=ui.enc;
- if(d.go){go(d.go,d.go==='log'?{forPart:''}:{});if(d.go==='log')ui.sd=null;return}
+ if(d.go){go(d.go,d.go==='log'?{forPart:''}:{});return}
 
  if(d.gp!==undefined){const sw=$('#swipe'),k=+d.gp;ui.gp=k;document.querySelectorAll('.pills [data-gp]').forEach(x=>x.setAttribute('aria-selected',+x.dataset.gp===k));sw?.scrollTo({left:k*sw.clientWidth,behavior:'smooth'});return}
  if(d.close){closeModal();return}
