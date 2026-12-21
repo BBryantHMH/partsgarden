@@ -14,16 +14,17 @@ function levelInfo(p){const l=level(p),t=trust(p),cur=LEVELS[l-1].xp,next=LEVELS
 function activation(p,now=Date.now()){const a=+p.activation||0;if(!a)return 0;const t=p.activatedAt?Date.parse(p.activatedAt):now;return Math.max(0,a-Math.floor((now-t)/DAY))}
 function expression(p){
  if(p.free)return'joy';const a=activation(p),l=level(p);
+ if(p.type==='Manager'){if(a>=4)return'alarm';if(a>=2)return'anxious';if(a>=1)return'grumpy';return l>=4?'calm':'pout'}
  if(a>=4)return{Manager:'alarm',Firefighter:'angry',Exile:'sad'}[p.type]||'worried';
  if(a>=2)return p.type==='Exile'?'sad':'worried';
  if(a>=1)return'neutral';
  return l>=3?'joy':'calm'}
-const MOOD={alarm:'On high alert',angry:'Fired up',worried:'Uneasy',sad:'Hurting',neutral:'Watchful',calm:'Settled',joy:'At ease'};
+const MOOD={anxious:'Anxious',grumpy:'Grumpy',pout:'Grumbly but okay',alarm:'On high alert',angry:'Fired up',worried:'Uneasy',sad:'Hurting',neutral:'Watchful',calm:'Settled',joy:'At ease'};
 const scale=p=>.82+activation(p)*.08;
 
 /* What a part might say, by how activated it is. */
 const LINES={
- Manager:{hi:['Not now. There\'s too much to keep track of.','If I stop watching, something will slip.','Somebody has to stay on top of this.','Did you check it? Check it again.'],mid:['I\'m still a little on guard.','Okay. I\'m listening.','You really want to know about me?','I\'ve been doing this a long time.'],lo:['It feels good to be seen.','Maybe I can rest for a minute.','Thanks for noticing how hard I work.','I didn\'t know you had this.']},
+ Manager:{hi:['Not now. There\'s too much to keep track of.','If I stop watching, something will slip.','Somebody has to stay on top of this.','Did you check it? Check it again.','Ugh, what did we forget?'],mid:['Hmph. I\'m still a little on guard.','Okay. I\'m listening. Make it quick.','You really want to know about me?','I\'ve been doing this a long time, you know.','Fine. But I\'m keeping one eye open.'],lo:['Hmph. Fine. Thanks, I guess.','It feels good to be seen. Don\'t make it weird.','Maybe I can rest. For one minute.','Thanks for noticing how hard I work.','I didn\'t know you had this.']},
  Firefighter:{hi:['Make it stop. Now.','I have to do something, fast!','Don\'t tell me to calm down.','Somebody has to put this fire out!'],mid:['I\'m still buzzing a bit.','You\'re not going to shut me down?','Okay, I can slow down a little.','You\'re not mad at me?'],lo:['Whew. That\'s better.','I didn\'t know I could just pause.','I\'m glad you came.','Maybe it\'s not an emergency.']},
  Exile:{hi:['Nobody ever comes.','It hurts.','Please don\'t leave.','Is it my fault?'],mid:['You\'re still here?','It\'s a little less lonely.','Can you stay a bit longer?','You\'re not going to go away?'],lo:['I feel safer with you here.','You see me.','Can we play later?','I like it when you visit.']},
  Unsure:{hi:['Who are you?','I don\'t know if I can trust this.','Everything feels loud.'],mid:['I\'m not sure what I am yet.','Maybe I can tell you more.','Keep asking.'],lo:['That helped.','I think I\'ll show you more next time.','Thanks for being curious.']}};

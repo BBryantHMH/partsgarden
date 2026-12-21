@@ -15,17 +15,20 @@ const isoNow=()=>new Date().toISOString();
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
 const buzz=n=>{try{navigator.vibrate?.(n)}catch(e){}};
 
-const CREATURES=[['gnome','Gnome'],['fairy','Fairy'],['firefly','Firefly'],['dragon','Little dragon'],['mushroom','Toadstool elf'],['wisp','Wisp']];
-const COLORS=[['#a98bff','Lilac'],['#ff9e6b','Peach'],['#ff8fc0','Bubblegum'],['#3fd8a6','Mint'],['#ffd34d','Lemon'],['#5ec8ff','Sky'],['#8a5ad8','Grape'],['#ff6b5a','Cherry']];
-const ACCS=[['none','None'],['crown','Flower crown'],['glasses','Glasses'],['scarf','Scarf'],['lantern','Lantern'],['bow','Bow'],['wand','Star wand'],['headphones','Headphones']];
-const DEF_CREATURE={Manager:'gnome',Firefighter:'dragon',Exile:'fairy',Unsure:'wisp'};
+const CREATURES=[['gnome','Gnome'],['fairy','Fairy'],['bunny','Bunny'],['kitty','Kitty'],['bear','Bear'],['owl','Owl'],['hedgehog','Hedgehog'],['frog','Frog'],['bee','Bee'],['firefly','Firefly'],['dragon','Little dragon'],['snail','Snail'],['mushroom','Toadstool elf'],['ghost','Ghost'],['mochi','Mochi'],['cloud','Cloud puff'],['wisp','Wisp']];
+const COLORS=[['#a98bff','Lilac'],['#c9b8ff','Lavender'],['#8a5ad8','Grape'],['#8fa8ff','Periwinkle'],['#5ec8ff','Sky'],['#2fc6c6','Teal'],['#3fd8a6','Mint'],['#b8f06a','Lime'],['#ffd34d','Lemon'],['#ffc75f','Honey'],['#ff9e6b','Peach'],['#ff6b5a','Cherry'],['#ff6f9c','Rose'],['#ff8fc0','Bubblegum'],['#ffb3c7','Blush'],['#c9967a','Cocoa'],['#f1efff','Cloud white'],['#5b5470','Charcoal']];
+const HEADS=[['none','Nothing'],['crown','Flower crown'],['bow','Bow'],['glasses','Glasses'],['headphones','Headphones'],['beanie','Beanie'],['witch','Witch hat'],['tophat','Top hat'],['party','Party hat'],['sprout','Sprout'],['halo','Halo'],['bandaid','Bandage']];
+const ITEMS=[['none','Nothing'],['clipboard','Clipboard'],['coffee','Coffee'],['magnifier','Magnifier'],['lantern','Lantern'],['wand','Star wand'],['scarf','Scarf'],['balloon','Balloon'],['teddy','Teddy'],['umbrella','Umbrella'],['shield','Shield'],['book','Book'],['heart','Heart'],['extinguisher','Extinguisher'],['bucket','Water bucket']];
+const ITEM_KEYS=new Set(ITEMS.map(x=>x[0]));
+const DEF_CREATURE={Manager:'gnome',Firefighter:'dragon',Exile:'bunny',Unsure:'wisp'};
+const DEF_ITEM={Manager:'clipboard',Firefighter:'extinguisher',Exile:'teddy',Unsure:'none'};
 const LEADS=[['Self','Mostly Self'],['Blended','Blended'],['Part','Part took over']];
 
 /* ---------- data helpers ---------- */
 const parts=()=>St.all('parts').sort((a,b)=>String(a.created||'').localeCompare(b.created||''));
 const part=id=>St.get('parts',id);
 const state=()=>({parts:St.all('parts'),sightings:St.all('sightings'),selfchecks:St.all('selfchecks'),moments:St.all('moments'),questions:St.all('questions')});
-const sprite=(p,cls='cr',ex)=>A.creature(p.creature,p.color,p.acc,ex||G.expression(p),{cls,free:p.free});
+const sprite=(p,cls='cr',ex)=>A.creature(p.creature,p.color,p.acc,ex||G.expression(p),{cls,free:p.free,item:p.item});
 const label=p=>p?p.name:'Not sure which part';
 const typeOf=p=>G.TYPES.includes(p?.type)?p.type:'Unsure';
 async function savePart(p,f){const n=Object.assign({},p,f,{updated:isoNow()});await St.put('parts',n);return n}
@@ -114,16 +117,18 @@ function vAdd(){const tab=ui.tab||'Manager';
  <div class="panel"><h3>From the parts list</h3><div class="seg" role="group" aria-label="Kind of part">${['Manager','Firefighter','Exile'].map(t=>`<button data-tab="${t}" aria-pressed="${tab===t}" class="t-${t}">${t}s</button>`).join('')}</div>
  <p class="small">${{Manager:'Look ahead and plan, to keep bad things from happening.',Firefighter:'React fast once something is triggered, to make it stop.',Exile:'Tender, often young parts carrying hurt. Go gently.'}[tab]}</p>
  <div class="chips">${G.LIST[tab].map(n=>`<button class="chip" data-pick="${esc(n)}" data-ptype="${tab}">${esc(n)}</button>`).join('')}</div></div>`}
-function vBuild(){const d=ui.draft;if(!d)return vGarden();const editing=d.id&&part(d.id);const exs=['calm','worried','joy','alarm'];const ex=exs[(ui.pv||0)%exs.length];
- return`<button class="back" ${editing?`data-part="${esc(d.id)}"`:'data-go="add"'}>‹ Back</button><h2 class="light">${editing?'Change its look':'Create its sprite'}</h2>
- <div class="panel preview"><button class="pvbtn" id="pvb" aria-label="See another expression">${A.creature(d.creature,d.color,d.acc,ex)}</button><p class="tiny center">Tap to see its moods</p></div>
+function vBuild(){const d=ui.draft;if(!d)return vGarden();const editing=d.id&&part(d.id);
+ const exs=d.type==='Manager'?['pout','grumpy','anxious','alarm','calm']:d.type==='Firefighter'?['calm','worried','angry','joy']:d.type==='Exile'?['sad','worried','calm','joy']:['calm','worried','joy','alarm'];const ex=exs[(ui.pv||0)%exs.length];
+ const cr=(k,a,it)=>A.creature(k,d.color,a,'calm',{cls:'',item:it,delay:0});
+ return`<button class="back" ${editing?`data-part="${esc(d.id)}"`:'data-go="add"'}>‹ Back</button><h2>${editing?'Change its look':'Create its sprite'}</h2>
+ <div class="panel preview"><button class="pvbtn" id="pvb" aria-label="See another mood">${A.creature(d.creature,d.color,d.acc,ex,{item:d.item})}</button><p class="tiny center">Tap to see its moods · ${esc(G.MOOD[ex]||ex)}</p><button class="btn ghost small" id="surprise">Surprise me</button></div>
  <div class="panel"><label class="f" for="bname">Name</label><input type="text" id="bname" value="${esc(d.name)}">
  <label class="f" for="btype">Kind of part</label><select id="btype">${G.TYPES.map(t=>`<option value="${t}" ${d.type===t?'selected':''}>${G.TYPE_LABEL[t]}</option>`).join('')}</select>
- <label class="f">Creature</label><div class="opts">${CREATURES.map(([k,n])=>`<button class="opt" data-bc="${k}" aria-pressed="${d.creature===k}">${A.creature(k,d.color,'none','calm',{cls:''})}<span>${n}</span></button>`).join('')}</div>
- <label class="f">Color</label><div class="row">${COLORS.map(([c,n])=>`<button class="sw" data-bcol="${c}" aria-pressed="${d.color===c}" aria-label="${n}" style="background:${c}"></button>`).join('')}</div>
- <label class="f">Accessory</label><div class="opts">${ACCS.map(([k,n])=>`<button class="opt" data-ba="${k}" aria-pressed="${d.acc===k}">${A.creature(d.creature,d.color,k,'calm',{cls:''})}<span>${n}</span></button>`).join('')}</div></div>
+ <label class="f">Creature <span>${CREATURES.length} to choose from. Swipe for more.</span></label><div class="strip">${CREATURES.map(([k,n])=>`<button class="opt" data-bc="${k}" aria-pressed="${d.creature===k}">${cr(k,'none','none')}<span>${n}</span></button>`).join('')}</div>
+ <label class="f">Color</label><div class="swatches">${COLORS.map(([c,n])=>`<button class="sw" data-bcol="${c}" aria-pressed="${d.color===c}" aria-label="${n}" title="${n}" style="background:radial-gradient(circle at 35% 30%,${A.shade(c,.55)},${c} 55%,${A.shade(c,-.25)})"></button>`).join('')}</div>
+ <label class="f">On its head <span>Swipe for more</span></label><div class="strip">${HEADS.map(([k,n])=>`<button class="opt" data-ba="${k}" aria-pressed="${(d.acc||'none')===k}">${cr(d.creature,k,d.item)}<span>${n}</span></button>`).join('')}</div>
+ <label class="f">In its paws <span>Swipe for more</span></label><div class="strip">${ITEMS.map(([k,n])=>`<button class="opt" data-bi="${k}" aria-pressed="${(d.item||'none')===k}">${cr(d.creature,d.acc,k)}<span>${n}</span></button>`).join('')}</div></div>
  <button class="btn pink big" id="plant">${editing?'Save its look':'Plant it in the garden'}</button>`}
-
 /* ---------- part page ---------- */
 function hearts(l){return`<span class="hearts" aria-label="Trust level ${l} of 5">${[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24" class="${i<=l?'':'off'}">${A.icon('heart').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`).join('')}</span>`}
 function pips(a){return`<span class="pips" aria-label="Activation ${a} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=a?'on':''}"></i>`).join('')}</span>`}
@@ -146,9 +151,9 @@ function vPart(){
  if(!St.readOnly)h+=`<p class="center"><button class="btn ghost small" id="delPart">${ui.confirm==='part'?'Tap again to remove '+esc(p.name):'Remove this part'}</button></p>`;
  return h}
 function entry(e){const p=part(e.partId),pr=p||{creature:'wisp',color:'#c9b8e8',acc:'none'};
- if(e._s||e.situation!==undefined&&!e.actions){return`<div class="entry">${A.creature(pr.creature,pr.color,pr.acc,'worried',{cls:'cr'})}<div><p><b>${esc(label(p))}</b> showed up <span class="tiny">${esc(fshort(e.at))} ${esc(ftime(e.at))}</span></p>${e.situation?`<p>${esc(e.situation)}</p>`:''}${e.noticed?`<p class="small">${esc(e.noticed)}</p>`:''}<p class="tiny">${e.lead?esc(LEADS.find(l=>l[0]===e.lead)?.[1]||e.lead)+' · ':''}${e.intensity?'Intensity '+esc(e.intensity)+'/5':''}</p></div>${St.readOnly?'':`<button class="x" data-delsight="${esc(e.id)}" aria-label="Delete">${ui.confirm===e.id?'Delete?':'✕'}</button>`}</div>`}
+ if(e._s||e.situation!==undefined&&!e.actions){return`<div class="entry">${A.creature(pr.creature,pr.color,pr.acc,'worried',{cls:'cr',item:pr.item})}<div><p><b>${esc(label(p))}</b> showed up <span class="tiny">${esc(fshort(e.at))} ${esc(ftime(e.at))}</span></p>${e.situation?`<p>${esc(e.situation)}</p>`:''}${e.noticed?`<p class="small">${esc(e.noticed)}</p>`:''}<p class="tiny">${e.lead?esc(LEADS.find(l=>l[0]===e.lead)?.[1]||e.lead)+' · ':''}${e.intensity?'Intensity '+esc(e.intensity)+'/5':''}</p></div>${St.readOnly?'':`<button class="x" data-delsight="${esc(e.id)}" aria-label="Delete">${ui.confirm===e.id?'Delete?':'✕'}</button>`}</div>`}
  const acts=(e.actions||[]).map(k=>G.ACTIONS[k]?.name).filter(Boolean);
- return`<div class="entry moment">${A.creature(pr.creature,pr.color,pr.acc,e.endAct===0?'calm':'neutral',{cls:'cr',free:pr.free})}<div><p><b>Tended ${esc(label(p))}</b> <span class="tiny">${esc(fshort(e.at))} ${esc(ftime(e.at))}</span></p><p class="small">${acts.length?esc(acts.join(' · ')):'Checked in'}</p><p class="tiny">Activation ${esc(e.startAct)} → ${esc(e.endAct)} · +${esc(e.xp)} trust${e.unblended?' · unblended first':''}</p>${Object.entries(e.answers||{}).map(([q,a])=>`<p class="small"><i>${esc(q)}</i> ${esc(a)}</p>`).join('')}</div></div>`}
+ return`<div class="entry moment">${A.creature(pr.creature,pr.color,pr.acc,e.endAct===0?'calm':'neutral',{cls:'cr',free:pr.free,item:pr.item})}<div><p><b>Tended ${esc(label(p))}</b> <span class="tiny">${esc(fshort(e.at))} ${esc(ftime(e.at))}</span></p><p class="small">${acts.length?esc(acts.join(' · ')):'Checked in'}</p><p class="tiny">Activation ${esc(e.startAct)} → ${esc(e.endAct)} · +${esc(e.xp)} trust${e.unblended?' · unblended first':''}</p>${Object.entries(e.answers||{}).map(([q,a])=>`<p class="small"><i>${esc(q)}</i> ${esc(a)}</p>`).join('')}</div></div>`}
 
 /* ---------- encounter ---------- */
 function startTend(id){const p=part(id);if(!p)return;ui={view:'encounter',enc:{partId:id,phase:'check',feel:[],used:[],xp:0,startAct:G.activation(p),startLv:G.level(p),answers:{},asked:[],unblended:false,bubble:G.line(p),badgesBefore:[...badgesEarned()]}};render();scrollTo({top:0})}
@@ -271,7 +276,7 @@ function vSettings(){const cloud=St.mode==='cloud';
 function vIntro(){const i=ui.step||0;const pages=[
  ['Welcome to your garden','You are Self: the sun. Calm, curious, compassionate. Every part of you lives in this garden, and every one has a good reason for being here.',A.sun('joy',.9)],
  ['Parts get activated','When a part shows up, it grows big and loud. Managers guard the gate, firefighters rush to the well, and exiles rest in the greenhouse.',A.creature('dragon','#ff6b5a','none','angry')],
- ['Tend, don\'t fight','Visit a part from Self. Offer compassion, curiosity and thanks. Watch it settle, and earn its trust over time. Trust unlocks deeper work.',A.creature('gnome','#a98bff','crown','joy')]];
+ ['Tend, don\'t fight','Visit a part from Self. Offer compassion, curiosity and thanks. Watch it settle, and earn its trust over time. Trust unlocks deeper work.',A.creature('gnome','#a98bff','glasses','pout',{item:'clipboard'})]];
  const[t,b,art]=pages[i];
  return`<div class="intro panel center"><svg viewBox="0 0 100 100" class="introart">${art.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><h2>${t}</h2><p>${b}</p><div class="steps">${pages.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><button class="btn pink big" id="introNext">${i<2?'Next':'Start tending'}</button></div>`}
 
@@ -298,7 +303,8 @@ async function askClaude(k,btn){const out=$('#askOut');if(!out)return;const prom
  btn.disabled=false}
 
 /* ---------- events ---------- */
-function newDraft(name,type){go('build',{draft:{name,type,creature:DEF_CREATURE[type]||'wisp',color:COLORS[Math.floor(Math.random()*COLORS.length)][0],acc:'none'}})}
+function newDraft(name,type){go('build',{draft:{name,type,creature:DEF_CREATURE[type]||'wisp',color:COLORS[Math.floor(Math.random()*COLORS.length)][0],acc:'none',item:DEF_ITEM[type]||'none'}})}
+const pick=a=>a[Math.floor(Math.random()*a.length)][0];
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied');return true}catch(e){toast('Couldn\'t copy. Select the text instead.');return false}}
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button,[data-go],[data-part],label[for=imp]');if(!b)return;const d=b.dataset,e=ui.enc;
@@ -316,10 +322,12 @@ document.addEventListener('click',async ev=>{
  if(d.bc){ui.draft.creature=d.bc;render();return}
  if(d.bcol){ui.draft.color=d.bcol;render();return}
  if(d.ba){ui.draft.acc=d.ba;render();return}
+ if(d.bi){ui.draft.item=d.bi;render();return}
+ if(b.id==='surprise'){Object.assign(ui.draft,{creature:pick(CREATURES),color:pick(COLORS),acc:Math.random()<.7?pick(HEADS):'none',item:Math.random()<.8?pick(ITEMS):'none'});ui.pv=0;render();return}
  if(b.id==='plant'){const dr=ui.draft;dr.name=($('#bname').value||'').trim()||'New part';dr.type=$('#btype').value;const old=dr.id&&part(dr.id);
-  const p=old?Object.assign({},old,{name:dr.name,type:dr.type,creature:dr.creature,color:dr.color,acc:dr.acc,updated:isoNow()}):{id:uid(),name:dr.name,type:dr.type,creature:dr.creature,color:dr.color,acc:dr.acc,trust:0,activation:0,guards:[],created:ldt()};
+  const p=old?Object.assign({},old,{name:dr.name,type:dr.type,creature:dr.creature,color:dr.color,acc:dr.acc,item:dr.item||'none',updated:isoNow()}):{id:uid(),name:dr.name,type:dr.type,creature:dr.creature,color:dr.color,acc:dr.acc,item:dr.item||'none',trust:0,activation:0,guards:[],created:ldt()};
   await St.put('parts',p);toast(old?'Saved':`${p.name} is planted`);buzz(30);go('part',{partId:p.id});return}
- if(d.edit){const p=part(d.edit);go('build',{draft:{id:p.id,name:p.name,type:p.type,creature:p.creature,color:p.color,acc:p.acc}});return}
+ if(d.edit){const p=part(d.edit);let acc=p.acc||'none',item=p.item||'none';if(ITEM_KEYS.has(acc)&&item==='none'){item=acc;acc='none'}go('build',{draft:{id:p.id,name:p.name,type:p.type,creature:p.creature,color:p.color,acc,item}});return}
  if(d.guard){const p=part(ui.partId),gs=new Set(p.guards||[]);gs.has(d.guard)?gs.delete(d.guard):gs.add(d.guard);await savePart(p,{guards:[...gs]});render();return}
  if(d.logfor){ui.sd=null;go('log',{forPart:d.logfor});return}
  if(b.id==='delPart'){if(ui.confirm!=='part'){ui.confirm='part';render();return}const id=ui.partId;for(const x of parts())if((x.guards||[]).includes(id))await savePart(x,{guards:x.guards.filter(g=>g!==id)});await St.del('parts',id);toast('Removed');go('garden');return}
