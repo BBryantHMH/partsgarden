@@ -124,6 +124,26 @@ function creature(kind='wisp',c='#a98bff',a='none',ex='neutral',o={}){
 /* Self, the sun */
 function sun(ex='calm',glow=.6){const y='#ffd34d';return`<g class="spr ex-${ex}" style="--d:0s"><circle class="glow" cx="50" cy="50" r="${46+4*glow}" fill="${glowG('#fff3a6')}" opacity="${(.5+.5*glow).toFixed(2)}"/><g class="rays">${Array.from({length:10},(_,i)=>{const a=i*36*Math.PI/180;return`<path d="M${(50+44*Math.cos(a)).toFixed(1)} ${(50+44*Math.sin(a)).toFixed(1)}L${(50+28*Math.cos(a+.2)).toFixed(1)} ${(50+28*Math.sin(a+.2)).toFixed(1)}L${(50+28*Math.cos(a-.2)).toFixed(1)} ${(50+28*Math.sin(a-.2)).toFixed(1)}Z" fill="${g('#ffb347')}" ${st('#ffb347',1.8)}/>`}).join('')}</g><g class="breathe"><circle cx="50" cy="50" r="27" fill="${g(y)}" ${st(y,2.4)}/>${gloss(40,38,9,6,-25)}<g class="facewrap">`+face(48,ex)+`</g></g></g>`}
 
+
+/* The Parts Garden logo mark: a toadstool with the Self sun peeking out behind it, in a mossy badge.
+   o.bleed fills the whole square (for app icons); otherwise it is a round badge. */
+function logo(o={}){const R=o.bleed?60:46;
+ const rays=Array.from({length:10},(_,i)=>{const a=i*36*Math.PI/180;return`<path d="M${(66+19*Math.cos(a)).toFixed(1)} ${(34+19*Math.sin(a)).toFixed(1)}L${(66+12.5*Math.cos(a+.24)).toFixed(1)} ${(34+12.5*Math.sin(a+.24)).toFixed(1)}L${(66+12.5*Math.cos(a-.24)).toFixed(1)} ${(34+12.5*Math.sin(a-.24)).toFixed(1)}Z" fill="${g('#ffb347')}" stroke="${shade('#ffb347',-.45)}" stroke-width=".9" stroke-linejoin="round"/>`}).join('');
+ return`<defs><clipPath id="pglc${o.bleed?'b':''}">${o.bleed?'<rect width="100" height="100"/>':`<circle cx="50" cy="50" r="${R}"/>`}</clipPath><linearGradient id="pglsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fdcf0"/><stop offset=".7" stop-color="#d4f6ff"/><stop offset="1" stop-color="#ffe9f4"/></linearGradient><linearGradient id="pglmoss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8f5cf"/><stop offset="1" stop-color="#36c48f"/></linearGradient></defs>
+ ${o.bleed?'':`<circle cx="50" cy="51.5" r="47.5" fill="#2a1f3d" opacity=".12"/>`}
+ <g clip-path="url(#pglc${o.bleed?'b':''})"><rect width="100" height="100" fill="url(#pglsky)"/>
+ <circle cx="66" cy="34" r="24" fill="${glowG('#fff3a6')}"/>${rays}<circle cx="66" cy="34" r="12" fill="${g('#ffd34d')}" stroke="${shade('#ffd34d',-.45)}" stroke-width="1.2"/><path d="M60.5 33.5q2-2.4 4 0M67.5 33.5q2-2.4 4 0" stroke="${INK}" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="59.6" cy="37.4" rx="2" ry="1.2" fill="#ff6f9c" opacity=".5"/><ellipse cx="72.4" cy="37.4" rx="2" ry="1.2" fill="#ff6f9c" opacity=".5"/><path d="M64.6 38.2q1.4 1.3 2.8 0" stroke="${INK}" stroke-width="1.1" fill="none" stroke-linecap="round"/><ellipse cx="61" cy="28.5" rx="4" ry="2.2" fill="${hl()}" transform="rotate(-25 61 28.5)"/>
+ <path d="M-10 70C10 60 30 66 50 64S88 58 110 66V110H-10Z" fill="url(#pglmoss)"/><path d="M-10 70C10 60 30 66 50 64S88 58 110 66" fill="none" stroke="#e6fff2" stroke-width="1.6" opacity=".8"/>
+ <g fill="${g('#ff8fc0')}">${[[16,78],[84,80],[24,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4"/>`).join('')}</g><g fill="${g('#ffe14d')}"><circle cx="78" cy="90" r="2.2"/><circle cx="12" cy="88" r="1.8"/></g>
+ <ellipse cx="45" cy="88" rx="22" ry="4" fill="${shadowG()}"/>
+ <path d="M37 88C36 79 37.5 70 38.5 63H52.5C53.5 70 55 79 54 88Q45.5 91 37 88Z" fill="${g('#fff1e6')}" stroke="#d9b59e" stroke-width="1.3"/>
+ <ellipse cx="41.2" cy="74" rx="2.3" ry="2.8" fill="${INK}"/><ellipse cx="50.2" cy="74" rx="2.3" ry="2.8" fill="${INK}"/><circle cx="42" cy="72.9" r=".9" fill="#fff"/><circle cx="51" cy="72.9" r=".9" fill="#fff"/><ellipse cx="38.4" cy="78" rx="2.4" ry="1.4" fill="#ff6f9c" opacity=".55"/><ellipse cx="53" cy="78" rx="2.4" ry="1.4" fill="#ff6f9c" opacity=".55"/><path d="M44 78.2q1.7 1.7 3.4 0" stroke="${INK}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+ <path d="M18 64C16 44 30 34 45.5 34S75 44 73 64C60 68 31 68 18 64Z" fill="${g('#ff6f9c')}" stroke="${shade('#ff6f9c',-.45)}" stroke-width="1.4"/>
+ <g fill="#fff" opacity=".95"><circle cx="30" cy="52" r="4.2"/><circle cx="47" cy="43" r="3.6"/><circle cx="61" cy="54" r="4.6"/><circle cx="43" cy="57" r="2.4"/></g><ellipse cx="32" cy="43" rx="8" ry="3.4" fill="${hl()}" transform="rotate(-22 32 43)"/>
+ <path d="M45 34.5V25" stroke="#2f9e6b" stroke-width="2" stroke-linecap="round"/><path d="M45 28c-6 0-8-3.4-8-6 3.6 0 8 1.6 8 6zM45 26c5 0 7.6-3 7.6-5.4-3.6 0-7.6 1.6-7.6 5.4z" fill="${g('#3fe0a6')}" stroke="#2f9e6b" stroke-width=".9" stroke-linejoin="round"/>
+ <g fill="#fffbe0"><circle cx="24" cy="30" r="1.1" opacity=".9"/><circle cx="84" cy="60" r="1" opacity=".8"/><circle cx="12" cy="56" r=".9" opacity=".8"/></g></g>
+ ${o.bleed?'':`<circle cx="50" cy="50" r="${R}" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="50" cy="50" r="${R+1.7}" fill="none" stroke="#2a1f3d" stroke-opacity=".14" stroke-width=".8"/>`}`}
+
 /* Game icons (24x24) */
 const ICONS={
  heart:()=>`<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${g('#ff5fa2')}" ${st('#ff5fa2',1.6)}/><ellipse cx="8.4" cy="8.6" rx="2" ry="1.3" fill="#fff" opacity=".8" transform="rotate(-30 8.4 8.6)"/>`,
@@ -155,5 +175,5 @@ const ICONS={
  light:()=>`<circle cx="12" cy="12" r="9" fill="${glowG('#fff3a6')}"/><circle cx="12" cy="12" r="5" fill="${g('#fff3a6')}" ${st('#ffd34d',1.6)}/>`};
 function icon(k,cls='ic'){return`<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${ICONS[k]?ICONS[k]():''}</svg>`}
 
-window.PGArt={creature,sun,icon,face,shade,g,lg,hl,glowG,shadowG,INK};
+window.PGArt={logo,creature,sun,icon,face,shade,g,lg,hl,glowG,shadowG,INK};
 })();

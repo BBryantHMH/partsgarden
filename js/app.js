@@ -147,7 +147,7 @@ function vGarden(){
  let h='';
  if(St.mode==='loading')h+=`<p class="banner">Opening your garden…</p>`;
  if(St.readOnly)h+=`<p class="banner">You're visiting this garden. Only its owner can tend it.</p>`;
- h+=`<div class="stagewrap">${scene()}</div>`;
+ h+=`<div class="brandrow"><svg viewBox="0 0 100 100" class="lmark" aria-hidden="true">${A.logo()}</svg><div class="wm"><span class="t">The</span><span class="p">Parts <em>Garden</em></span></div></div><div class="stagewrap">${scene()}</div>`;
  if(ps.length&&!St.readOnly)h+=`<div class="row playrow"><button class="btn pink big" id="quickTend">${A.icon('heart')} Quick tend · 1 min</button><button class="btn ghost" data-go="map">${A.icon('map','mini2')} Map</button></div>`;
  if(act.length&&!St.readOnly)h+=`<div class="panel callout"><div class="mini">${sprite(act[0])}</div><div><b>${esc(act[0].name)} is ${esc(G.MOOD[G.expression(act[0])].toLowerCase())}.</b><p class="small">“${esc(G.line(act[0]))}”</p><button class="btn pink small" data-tend="${esc(act[0].id)}">Tend to it</button></div></div>`;
  if(!ps.length&&!St.readOnly)h+=`<div class="panel center"><h3>Your garden is ready</h3><p>Every part has a good reason for being here. Plant the first one you've been noticing.</p><button class="btn pink" data-go="add">Plant a part</button></div>`;
@@ -321,9 +321,9 @@ function vSettings(){const cloud=St.mode==='cloud';
  <div class="panel"><h3>Backup</h3><p class="small">Save a backup file, or bring one in. Importing adds to what's here and updates matching items.</p><div class="row"><button class="btn" id="exp">Save a backup</button><label class="btn ghost" for="imp">Import a backup</label><input type="file" id="imp" accept="application/json,.json" hidden></div><textarea id="expText" hidden readonly aria-label="Backup text"></textarea></div>
  ${cloud?'':`<div class="panel"><h3>Put it on your home screen</h3><p><b>iPhone:</b> in Safari, tap Share, then “Add to Home Screen.”<br><b>Android:</b> in Chrome, tap the menu, then “Install app” or “Add to Home screen.”</p></div>`}
  <div class="panel"><h3>Sounds</h3><label class="cb"><input type="checkbox" id="soundTog" ${St.setting('sound')===false?'':'checked'}> Play little sounds for rewards and level-ups</label></div>
- <div class="panel"><h3>About</h3><p class="small">The Parts Garden is a companion for IFS-informed self-exploration. It isn't therapy and doesn't replace your therapist.</p><button class="btn ghost small" id="replayIntro">Replay the welcome</button></div>`}
+ <div class="panel"><div class="brandrow"><svg viewBox="0 0 100 100" class="lmark" aria-hidden="true">${A.logo()}</svg><div class="wm"><span class="t">The</span><span class="p">Parts <em>Garden</em></span></div></div><p class="small">The Parts Garden is a companion for IFS-informed self-exploration. It isn't therapy and doesn't replace your therapist.</p><button class="btn ghost small" id="replayIntro">Replay the welcome</button></div>`}
 function vIntro(){const i=ui.step||0;const pages=[
- ['Welcome to your garden','You are Self: the sun. Calm, curious, compassionate. Every part of you lives in this garden, and every one has a good reason for being here.',A.sun('joy',.9)],
+ ['Welcome to The Parts Garden','You are Self: the sun. Calm, curious, compassionate. Every part of you lives in this forest, and every one has a good reason for being here.',A.logo()],
  ['Parts get activated','When a part shows up, it grows big and loud. Managers guard the mushroom gate, firefighters rush to the well, and exiles rest inside the hollow tree.',A.creature('dragon','#ff6b5a','none','angry')],
  ['Tend, don\'t fight','Visit a part from Self. Offer compassion, curiosity and thanks. Watch it settle, and earn its trust over time. Trust unlocks deeper work.',A.creature('gnome','#a98bff','glasses','pout',{item:'clipboard'})]];
  const[t,b,art]=pages[i];
