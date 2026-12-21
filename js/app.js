@@ -50,25 +50,25 @@ function tabs(){const top={part:'garden',add:'garden',build:'garden',encounter:'
 const ZONES={Manager:{x:10,y:262,w:186,h:96,t:'Garden gate',s:'Managers',lx:70,ly:226},Firefighter:{x:204,y:262,w:186,h:96,t:'The well',s:'Firefighters',lx:262,ly:226},Unsure:{x:14,y:386,w:372,h:56,t:'Meadow',s:'Not sure yet',lx:200,ly:372},Exile:{x:84,y:494,w:232,h:96,t:'Greenhouse',s:'Exiles',lx:200,ly:466}};
 function slots(z,n){if(!n)return[];let best={s:0};for(let c=1;c<=n;c++){const r=Math.ceil(n/c),s=Math.min(z.w/c,z.h/r-12,70);if(s>best.s)best={s,c,r}}
  const{s,c,r}=best,cw=z.w/c,rh=z.h/r;return Array.from({length:n},(_,i)=>{const row=Math.floor(i/c),col=i%c,inRow=Math.min(c,n-row*c),off=(z.w-inRow*cw)/2;return{x:z.x+off+col*cw+cw/2,y:z.y+row*rh+rh/2-6,s}})}
-function sign(x,y,t,s){const w=Math.max(t.length,s.length)*7.4+22;return`<g transform="translate(${x} ${y})"><path d="M-2 18v14" stroke="${INK}" stroke-width="4"/><rect x="${-w/2}" y="-6" width="${w}" height="30" rx="7" fill="#ffe2b8" stroke="${INK}" stroke-width="3"/><text y="7" text-anchor="middle" class="sgn">${esc(t)}</text><text y="19" text-anchor="middle" class="sgn2">${esc(s)}</text></g>`}
+function sign(x,y,t,s){const w=Math.max(t.length,s.length)*7.4+22;return`<g transform="translate(${x} ${y})"><path d="M-2 18v14" stroke="${INK}" stroke-width="4"/><rect x="${-w/2}" y="-6" width="${w}" height="30" rx="7" fill="#fff4a8" stroke="${INK}" stroke-width="2.5"/><text y="7" text-anchor="middle" class="sgn">${esc(t)}</text><text y="19" text-anchor="middle" class="sgn2">${esc(s)}</text></g>`}
 function scene(){
  const st=state(),glow=G.selfGlow(st);
  let s=`<svg class="scene" viewBox="0 0 400 600" role="img" aria-label="Your garden. Self is the sun. Your parts live below.">
- <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2378"/><stop offset=".55" stop-color="#9b4fa8"/><stop offset="1" stop-color="#ff9e8a"/></linearGradient></defs>
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd9ec"/><stop offset=".7" stop-color="#bff4fb"/><stop offset="1" stop-color="#fff3fa"/></linearGradient></defs>
  <rect width="400" height="600" fill="url(#sky)"/>
- <g fill="#fff">${[[30,30,1.6],[80,70,1],[340,40,1.4],[300,110,1],[130,24,1],[372,150,1.2],[22,140,1]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" opacity=".8"/>`).join('')}</g>
- <g class="cloud" fill="#ffd6e4" stroke="${INK}" stroke-width="3"><path d="M40 120a14 14 0 0 1 22-12a16 16 0 0 1 30 4a11 11 0 0 1 2 22H44a8 8 0 0 1-4-14z"/></g>
- <g class="cloud c2" fill="#ffd6e4" stroke="${INK}" stroke-width="3"><path d="M300 150a12 12 0 0 1 19-10a14 14 0 0 1 26 4a10 10 0 0 1 2 19h-44a7 7 0 0 1-3-13z"/></g>
- <g role="button" tabindex="0" data-go="self" aria-label="Self, the sun. Check in on Self energy" class="tap"><svg x="140" y="22" width="120" height="120" viewBox="0 0 100 100" class="sunbob">${A.sun(glow>.6?'joy':'calm',glow)}</svg><rect x="176" y="146" width="48" height="20" rx="10" fill="#ffd34d" stroke="${INK}" stroke-width="3"/><text x="200" y="161" text-anchor="middle" class="sgn">Self</text></g>
- <path d="M0 214Q80 176 170 196T400 186V600H0Z" fill="#6f4bb8" stroke="${INK}" stroke-width="3"/>
- <path d="M0 236Q120 208 230 228T400 222V600H0Z" fill="#7fd99a" stroke="${INK}" stroke-width="3"/>
- <path d="M0 372Q200 352 400 372V600H0Z" fill="#6cc98a"/>
- <path d="M200 600C168 560 252 520 212 474S168 410 200 372" fill="none" stroke="${INK}" stroke-width="32" stroke-linecap="round"/><path d="M200 600C168 560 252 520 212 474S168 410 200 372" fill="none" stroke="#ffe2b8" stroke-width="26" stroke-linecap="round"/>
+ 
+ <g class="cloud" fill="#ffffff" stroke="${INK}" stroke-width="3"><path d="M40 120a14 14 0 0 1 22-12a16 16 0 0 1 30 4a11 11 0 0 1 2 22H44a8 8 0 0 1-4-14z"/></g>
+ <g class="cloud c2" fill="#ffffff" stroke="${INK}" stroke-width="3"><path d="M300 150a12 12 0 0 1 19-10a14 14 0 0 1 26 4a10 10 0 0 1 2 19h-44a7 7 0 0 1-3-13z"/></g>
+ <g role="button" tabindex="0" data-go="self" aria-label="Self, the sun. Check in on Self energy" class="tap"><svg x="140" y="22" width="120" height="120" viewBox="0 0 100 100" class="sunbob">${A.sun(glow>.6?'joy':'calm',glow)}</svg><rect x="176" y="146" width="48" height="20" rx="10" fill="#ffe14d" stroke="${INK}" stroke-width="3"/><text x="200" y="161" text-anchor="middle" class="sgn">Self</text></g>
+ <path d="M0 214Q80 176 170 196T400 186V600H0Z" fill="#ffa8d6" stroke="${INK}" stroke-width="2.5"/>
+ <path d="M0 236Q120 208 230 228T400 222V600H0Z" fill="#86f0c4" stroke="${INK}" stroke-width="2.5"/>
+ <path d="M0 372Q200 352 400 372V600H0Z" fill="#6fe6b6"/>
+ <path d="M200 600C168 560 252 520 212 474S168 410 200 372" fill="none" stroke="${INK}" stroke-width="30" stroke-linecap="round"/><path d="M200 600C168 560 252 520 212 474S168 410 200 372" fill="none" stroke="#fff4a8" stroke-width="25" stroke-linecap="round"/>
  <g fill="#fff7ec" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round">${Array.from({length:8},(_,i)=>`<path d="M${14+i*22} 262v-30l7-8 7 8v30z"/>`).join('')}</g><g fill="#fff7ec" stroke="${INK}" stroke-width="2.5"><rect x="8" y="238" width="184" height="7" rx="3"/><rect x="8" y="252" width="184" height="7" rx="3"/></g>
- <g transform="translate(350 236)"><rect x="-20" y="6" width="40" height="28" rx="7" fill="#c9b8e8" stroke="${INK}" stroke-width="3"/><path d="M-20 18h40" stroke="${INK}" stroke-width="2"/><path d="M-15 6V-16M15 6V-16" stroke="${INK}" stroke-width="4"/><path d="M-27-14L0-32L27-14Z" fill="#ff6b5a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="-5" y="-6" width="10" height="9" rx="2" fill="#ffb347" stroke="${INK}" stroke-width="2"/></g>
- <ellipse cx="284" cy="270" rx="40" ry="11" fill="#5ec8ff" stroke="${INK}" stroke-width="3"/>
+ <g transform="translate(350 236)"><rect x="-20" y="6" width="40" height="28" rx="7" fill="#d8f6ff" stroke="${INK}" stroke-width="2.5"/><path d="M-20 18h40" stroke="${INK}" stroke-width="2"/><path d="M-15 6V-16M15 6V-16" stroke="${INK}" stroke-width="4"/><path d="M-27-14L0-32L27-14Z" fill="#ff6b5a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="-5" y="-6" width="10" height="9" rx="2" fill="#ffb347" stroke="${INK}" stroke-width="2"/></g>
+ <ellipse cx="284" cy="270" rx="40" ry="11" fill="#3fd0e6" stroke="${INK}" stroke-width="3"/>
  ${[[30,470,'#ff8fc0'],[366,470,'#ffd34d'],[150,452,'#ff9e6b'],[262,450,'#a98bff'],[24,560,'#5ec8ff'],[376,560,'#ff8fc0']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><path d="M0 0v12" stroke="${INK}" stroke-width="2.4"/>${[0,72,144,216,288].map(a=>`<circle cx="${(4*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(4*Math.sin(a*Math.PI/180)).toFixed(1)}" r="3.4" fill="${c}" stroke="${INK}" stroke-width="1.6"/>`).join('')}<circle r="2.4" fill="#ffd34d" stroke="${INK}" stroke-width="1.4"/></g>`).join('')}
- <g><path d="M74 494L200 452L326 494Z" fill="#bff3e0" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" opacity=".95"/><rect x="78" y="492" width="244" height="104" rx="6" fill="#bff3e0" fill-opacity=".55" stroke="${INK}" stroke-width="3.5"/><path d="M139 492v104M200 492v104M261 492v104" stroke="${INK}" stroke-width="2" opacity=".5"/><path d="M92 508l20-9M230 510l18-8" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+ <g><path d="M74 494L200 452L326 494Z" fill="#c9fbff" stroke="${INK}" stroke-width="3" stroke-linejoin="round" opacity=".95"/><rect x="78" y="492" width="244" height="104" rx="6" fill="#c9fbff" fill-opacity=".6" stroke="${INK}" stroke-width="3"/><path d="M139 492v104M200 492v104M261 492v104" stroke="${INK}" stroke-width="2" opacity=".5"/><path d="M92 508l20-9M230 510l18-8" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
  for(const[t,z]of Object.entries(ZONES))s+=sign(z.lx,z.ly,z.t,z.s);
  for(const t of G.TYPES){const ps=parts().filter(p=>typeOf(p)===t),sl=slots(ZONES[t],ps.length);
   ps.forEach((p,i)=>{const o=sl[i],sc=G.scale(p),sz=o.s*sc,a=G.activation(p),nm=p.name.length>14?p.name.slice(0,13)+'…':p.name,d=(i*.37%1.2).toFixed(2);
@@ -202,8 +202,8 @@ function vMap(){
  const W=400,Y={self:56,pr:170,ex:310,un:420},S=62,pos=new Map();
  const place=(arr,y)=>arr.forEach((p,i)=>{const n=arr.length,sp=Math.min(W/(n+1),92),x0=W/2-sp*(n-1)/2;pos.set(p.id,{x:x0+i*sp,y})});
  place(pr,Y.pr);place(ex,Y.ex);place(un,Y.un);const Hh=un.length?480:ex.length?370:230;
- let s=`<svg class="scene mapsvg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Map of protectors and exiles"><rect width="${W}" height="${Hh}" fill="#2b1b55"/>`;
- for(const p of pr)s+=`<path d="M200 ${Y.self+26}L${pos.get(p.id).x} ${Y.pr-S/2}" stroke="#ffd34d" stroke-width="2" opacity=".5" stroke-dasharray="3 5"/>`;
+ let s=`<svg class="scene mapsvg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Map of protectors and exiles"><rect width="${W}" height="${Hh}" fill="#e9fbfd"/>`;
+ for(const p of pr)s+=`<path d="M200 ${Y.self+26}L${pos.get(p.id).x} ${Y.pr-S/2}" stroke="#ffb347" stroke-width="2.5" opacity=".8" stroke-dasharray="3 5"/>`;
  for(const p of pr)for(const g of(p.guards||[])){const a=pos.get(p.id),b=pos.get(g);if(a&&b)s+=`<path d="M${a.x} ${a.y+S/2}C${a.x} ${(a.y+b.y)/2},${b.x} ${(a.y+b.y)/2},${b.x} ${b.y-S/2}" fill="none" stroke="${p.type==='Firefighter'?'#ff9e6b':'#a98bff'}" stroke-width="4" stroke-linecap="round"/>`}
  s+=`<svg x="168" y="${Y.self-32}" width="64" height="64" viewBox="0 0 100 100">${A.sun('calm',G.selfGlow(state()))}</svg>`;
  [[pr,'Protectors',Y.pr],[ex,'Exiles',Y.ex],[un,'Not sure yet',Y.un]].forEach(([arr,t,y])=>{if(arr.length)s+=`<text x="12" y="${y-S/2-8}" class="maplbl">${t}</text>`});
