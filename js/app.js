@@ -1,0 +1,373 @@
+/* The Parts Garden: app */
+{
+const A=window.PGArt,G=window.PGGame,St=window.PGStore,INK=A.INK;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ldate=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const ldt=(d=new Date())=>`${ldate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const pdt=s=>{const[a,b='00:00']=String(s).split('T');const[y,m,d]=a.split('-').map(Number);const[h,mi]=b.split(':').map(Number);return new Date(y,m-1,d,h||0,mi||0)};
+const fday=s=>pdt(s).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+const fshort=s=>pdt(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const ftime=s=>pdt(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,16);
+const isoNow=()=>new Date().toISOString();
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
+const buzz=n=>{try{navigator.vibrate?.(n)}catch(e){}};
+
+const CREATURES=[['gnome','Gnome'],['fairy','Fairy'],['firefly','Firefly'],['dragon','Little dragon'],['mushroom','Toadstool elf'],['wisp','Wisp']];
+const COLORS=[['#a98bff','Lilac'],['#ff9e6b','Peach'],['#ff8fc0','Bubblegum'],['#3fd8a6','Mint'],['#ffd34d','Lemon'],['#5ec8ff','Sky'],['#8a5ad8','Grape'],['#ff6b5a','Cherry']];
+const ACCS=[['none','None'],['crown','Flower crown'],['glasses','Glasses'],['scarf','Scarf'],['lantern','Lantern'],['bow','Bow'],['wand','Star wand'],['headphones','Headphones']];
+const DEF_CREATURE={Manager:'gnome',Firefighter:'dragon',Exile:'fairy',Unsure:'wisp'};
+const LEADS=[['Self','Mostly Self'],['Blended','Blended'],['Part','Part took over']];
+
+/* ---------- data helpers ---------- */
+const parts=()=>St.all('parts').sort((a,b)=>String(a.created||'').localeCompare(b.created||''));
+const part=id=>St.get('parts',id);
+const state=()=>({parts:St.all('parts'),sightings:St.all('sightings'),selfchecks:St.all('selfchecks'),moments:St.all('moments'),questions:St.all('questions')});
+const sprite=(p,cls='cr',ex)=>A.creature(p.creature,p.color,p.acc,ex||G.expression(p),{cls,free:p.free});
+const label=p=>p?p.name:'Not sure which part';
+const typeOf=p=>G.TYPES.includes(p?.type)?p.type:'Unsure';
+async function savePart(p,f){const n=Object.assign({},p,f,{updated:isoNow()});await St.put('parts',n);return n}
+function fieldsFor(p){const ex=p.type==='Exile';return[['triggers','Shows up when','What tends to bring it forward?'],['says','What it says','Its words, tone, favorite lines'],['body','Where I feel it','In or around my body'],['looks','How it looks to me','An image, posture, energy'],['age','How old it feels',''],ex?['burden','What it carries','The feeling or belief it holds']:['job','Its job','What it is trying to do for me'],ex?['wants','What it longs for','To be seen, held, believed']:['fears','What it fears would happen','If it stopped doing its job'],['gift',ex?'What it is like when free':'Its gift','What it brings when it is not in overdrive'],['needs','What it needs from Self','To trust me a little more'],['newRole','Its new role','After unburdening, what it chose to do'],['notes','Notes','']]}
+function badgesEarned(){const st=state(),t=ldate();return new Set(G.BADGES.filter(b=>b[3](st,t)).map(b=>b[0]))}
+
+/* ---------- UI state (kept across reloads) ---------- */
+let ui={view:'garden'},dirty=false;
+const H=window.claude?.hot;
+function go(view,extra={}){ui=Object.assign({view},extra);render();scrollTo({top:0})}
+
+/* ---------- HUD + tabs ---------- */
+const TABS=[['garden','Garden'],['journal','Journal'],['map','Map'],['self','Self'],['prep','Prep']];
+function hud(){const st=state(),sl=G.selfLevel(G.selfXP(st)),sk=G.streak(st,ldate());
+ $('#hud').innerHTML=`<button class="hudself" data-go="self" aria-label="Self level ${sl.l}"><svg viewBox="0 0 100 100" class="hsun">${A.sun('joy',G.selfGlow(st))}</svg><span><b>Self Lv ${sl.l}</b><i class="bar"><i style="width:${sl.pct}%"></i></i></span></button><span class="streak" title="Days tending in a row">${A.icon('sprout')}<b>${sk}</b></span><button class="iconbtn" data-go="settings" aria-label="Settings and backup">${A.icon('gear')}</button>`}
+function tabs(){const top={part:'garden',add:'garden',build:'garden',encounter:'garden',log:'journal',settings:'garden',intro:'garden'}[ui.view]||ui.view;
+ $('#tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-go="${k}" ${top===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${A.icon(k).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><span>${n}</span></button>`).join('');
+ $('#tabs').hidden=ui.view==='encounter';
+ $('#fab').hidden=St.readOnly||['log','build','encounter','add','intro','settings'].includes(ui.view)}
+
+/* ---------- garden ---------- */
+const ZONES={Manager:{x:10,y:262,w:186,h:96,t:'Garden gate',s:'Managers',lx:70,ly:226},Firefighter:{x:204,y:262,w:186,h:96,t:'The well',s:'Firefighters',lx:262,ly:226},Unsure:{x:14,y:386,w:372,h:56,t:'Meadow',s:'Not sure yet',lx:200,ly:372},Exile:{x:84,y:494,w:232,h:96,t:'Greenhouse',s:'Exiles',lx:200,ly:466}};
+function slots(z,n){if(!n)return[];let best={s:0};for(let c=1;c<=n;c++){const r=Math.ceil(n/c),s=Math.min(z.w/c,z.h/r-12,70);if(s>best.s)best={s,c,r}}
+ const{s,c,r}=best,cw=z.w/c,rh=z.h/r;return Array.from({length:n},(_,i)=>{const row=Math.floor(i/c),col=i%c,inRow=Math.min(c,n-row*c),off=(z.w-inRow*cw)/2;return{x:z.x+off+col*cw+cw/2,y:z.y+row*rh+rh/2-6,s}})}
+function sign(x,y,t,s){const w=Math.max(t.length,s.length)*7.4+22;return`<g transform="translate(${x} ${y})"><path d="M-2 18v14" stroke="${INK}" stroke-width="4"/><rect x="${-w/2}" y="-6" width="${w}" height="30" rx="7" fill="#ffe2b8" stroke="${INK}" stroke-width="3"/><text y="7" text-anchor="middle" class="sgn">${esc(t)}</text><text y="19" text-anchor="middle" class="sgn2">${esc(s)}</text></g>`}
+function scene(){
+ const st=state(),glow=G.selfGlow(st);
+ let s=`<svg class="scene" viewBox="0 0 400 600" role="img" aria-label="Your garden. Self is the sun. Your parts live below.">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2378"/><stop offset=".55" stop-color="#9b4fa8"/><stop offset="1" stop-color="#ff9e8a"/></linearGradient></defs>
+ <rect width="400" height="600" fill="url(#sky)"/>
+ <g fill="#fff">${[[30,30,1.6],[80,70,1],[340,40,1.4],[300,110,1],[130,24,1],[372,150,1.2],[22,140,1]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" opacity=".8"/>`).join('')}</g>
+ <g class="cloud" fill="#ffd6e4" stroke="${INK}" stroke-width="3"><path d="M40 120a14 14 0 0 1 22-12a16 16 0 0 1 30 4a11 11 0 0 1 2 22H44a8 8 0 0 1-4-14z"/></g>
+ <g class="cloud c2" fill="#ffd6e4" stroke="${INK}" stroke-width="3"><path d="M300 150a12 12 0 0 1 19-10a14 14 0 0 1 26 4a10 10 0 0 1 2 19h-44a7 7 0 0 1-3-13z"/></g>
+ <g role="button" tabindex="0" data-go="self" aria-label="Self, the sun. Check in on Self energy" class="tap"><svg x="140" y="22" width="120" height="120" viewBox="0 0 100 100" class="sunbob">${A.sun(glow>.6?'joy':'calm',glow)}</svg><rect x="176" y="146" width="48" height="20" rx="10" fill="#ffd34d" stroke="${INK}" stroke-width="3"/><text x="200" y="161" text-anchor="middle" class="sgn">Self</text></g>
+ <path d="M0 214Q80 176 170 196T400 186V600H0Z" fill="#6f4bb8" stroke="${INK}" stroke-width="3"/>
+ <path d="M0 236Q120 208 230 228T400 222V600H0Z" fill="#7fd99a" stroke="${INK}" stroke-width="3"/>
+ <path d="M0 372Q200 352 400 372V600H0Z" fill="#6cc98a"/>
+ <path d="M200 600C168 560 252 520 212 474S168 410 200 372" fill="none" stroke="${INK}" stroke-width="32" stroke-linecap="round"/><path d="M200 600C168 560 252 520 212 474S168 410 200 372" fill="none" stroke="#ffe2b8" stroke-width="26" stroke-linecap="round"/>
+ <g fill="#fff7ec" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round">${Array.from({length:8},(_,i)=>`<path d="M${14+i*22} 262v-30l7-8 7 8v30z"/>`).join('')}</g><g fill="#fff7ec" stroke="${INK}" stroke-width="2.5"><rect x="8" y="238" width="184" height="7" rx="3"/><rect x="8" y="252" width="184" height="7" rx="3"/></g>
+ <g transform="translate(350 236)"><rect x="-20" y="6" width="40" height="28" rx="7" fill="#c9b8e8" stroke="${INK}" stroke-width="3"/><path d="M-20 18h40" stroke="${INK}" stroke-width="2"/><path d="M-15 6V-16M15 6V-16" stroke="${INK}" stroke-width="4"/><path d="M-27-14L0-32L27-14Z" fill="#ff6b5a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="-5" y="-6" width="10" height="9" rx="2" fill="#ffb347" stroke="${INK}" stroke-width="2"/></g>
+ <ellipse cx="284" cy="270" rx="40" ry="11" fill="#5ec8ff" stroke="${INK}" stroke-width="3"/>
+ ${[[30,470,'#ff8fc0'],[366,470,'#ffd34d'],[150,452,'#ff9e6b'],[262,450,'#a98bff'],[24,560,'#5ec8ff'],[376,560,'#ff8fc0']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><path d="M0 0v12" stroke="${INK}" stroke-width="2.4"/>${[0,72,144,216,288].map(a=>`<circle cx="${(4*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(4*Math.sin(a*Math.PI/180)).toFixed(1)}" r="3.4" fill="${c}" stroke="${INK}" stroke-width="1.6"/>`).join('')}<circle r="2.4" fill="#ffd34d" stroke="${INK}" stroke-width="1.4"/></g>`).join('')}
+ <g><path d="M74 494L200 452L326 494Z" fill="#bff3e0" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" opacity=".95"/><rect x="78" y="492" width="244" height="104" rx="6" fill="#bff3e0" fill-opacity=".55" stroke="${INK}" stroke-width="3.5"/><path d="M139 492v104M200 492v104M261 492v104" stroke="${INK}" stroke-width="2" opacity=".5"/><path d="M92 508l20-9M230 510l18-8" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+ for(const[t,z]of Object.entries(ZONES))s+=sign(z.lx,z.ly,z.t,z.s);
+ for(const t of G.TYPES){const ps=parts().filter(p=>typeOf(p)===t),sl=slots(ZONES[t],ps.length);
+  ps.forEach((p,i)=>{const o=sl[i],sc=G.scale(p),sz=o.s*sc,a=G.activation(p),nm=p.name.length>14?p.name.slice(0,13)+'…':p.name,d=(i*.37%1.2).toFixed(2);
+   s+=`<g class="pt tap" role="button" tabindex="0" data-part="${esc(p.id)}" aria-label="${esc(p.name)}, ${esc(G.MOOD[G.expression(p)])}"><g class="bob${a>=4?' shake':''}" style="animation-delay:-${d}s"><svg x="${(o.x-sz/2).toFixed(1)}" y="${(o.y-sz/2).toFixed(1)}" width="${sz.toFixed(1)}" height="${sz.toFixed(1)}" viewBox="0 0 100 100">${sprite(p,'',undefined).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g>${a>=3?`<g transform="translate(${(o.x+sz*.36).toFixed(1)} ${(o.y-sz*.42).toFixed(1)})"><g class="alert"><circle r="9" fill="#ff5f7a" stroke="${INK}" stroke-width="2.5"/><text y="5" text-anchor="middle" class="bang">!</text></g></g>`:''}<rect x="${(o.x-nm.length*3.3-6).toFixed(1)}" y="${(o.y+sz/2-2).toFixed(1)}" width="${(nm.length*6.6+12).toFixed(1)}" height="16" rx="8" fill="#fff7ec" stroke="${INK}" stroke-width="2"/><text x="${o.x.toFixed(1)}" y="${(o.y+sz/2+10).toFixed(1)}" text-anchor="middle" class="lbl">${esc(nm)}</text></g>`})}
+ return s+'</svg>'}
+function quests(){const st=state(),t=ldate(),q=[['Check in with Self',st.selfchecks.some(s=>String(s.date).startsWith(t)),'self'],['Notice a part',st.sightings.some(s=>String(s.at).startsWith(t)),'log'],['Tend to a part',st.moments.some(m=>String(m.at).startsWith(t)),'garden']];
+ const done=q.filter(x=>x[1]).length;
+ return`<div class="panel quests"><div class="row between"><h3>Today's tending</h3><span class="chiptag">${done}/3</span></div>${q.map(([n,d,g])=>`<button class="quest${d?' done':''}" ${g==='garden'?'data-tendnext="1"':`data-go="${g}"`}><span class="check">${d?A.icon('star'):''}</span>${n}</button>`).join('')}</div>`}
+function vGarden(){
+ const ps=parts(),act=ps.filter(p=>G.activation(p)>=3).sort((a,b)=>G.activation(b)-G.activation(a));
+ let h='';
+ if(St.mode==='loading')h+=`<p class="banner">Opening your garden…</p>`;
+ if(St.readOnly)h+=`<p class="banner">You're visiting this garden. Only its owner can tend it.</p>`;
+ h+=`<div class="stagewrap">${scene()}</div>`;
+ if(act.length&&!St.readOnly)h+=`<div class="panel callout"><div class="mini">${sprite(act[0])}</div><div><b>${esc(act[0].name)} is ${esc(G.MOOD[G.expression(act[0])].toLowerCase())}.</b><p class="small">“${esc(G.line(act[0]))}”</p><button class="btn pink small" data-tend="${esc(act[0].id)}">Tend to it</button></div></div>`;
+ if(!ps.length&&!St.readOnly)h+=`<div class="panel center"><h3>Your garden is ready</h3><p>Every part has a good reason for being here. Plant the first one you've been noticing.</p><button class="btn pink" data-go="add">Plant a part</button></div>`;
+ if(ps.length||St.readOnly){h+=quests();
+  h+=`<div class="row between" style="margin:18px 0 10px"><h3 class="light">Your parts</h3>${St.readOnly?'':'<button class="btn small" data-go="add">+ Plant a part</button>'}</div><div class="plist">${ps.map(p=>{const li=G.levelInfo(p);return`<button class="pcard" data-part="${esc(p.id)}">${sprite(p)}<span><b>${esc(p.name)}</b><span class="tag t-${typeOf(p)}">${G.TYPE_LABEL[typeOf(p)]}</span><span class="tiny">Lv ${li.l} ${esc(li.name)} · ${esc(G.MOOD[G.expression(p)])}</span></span></button>`}).join('')}</div>`}
+ return h}
+
+/* ---------- plant ---------- */
+function vAdd(){const tab=ui.tab||'Manager';
+ return`<button class="back" data-go="garden">‹ Garden</button><h2 class="light">Plant a part</h2>
+ <div class="panel"><label class="f" for="ownname">Name it yourself<span>Whatever fits, like "The Checker" or "Prickles"</span></label><div class="row nowrap"><input type="text" id="ownname" value="${esc(ui.own||'')}"><button class="btn" id="ownGo">Next</button></div></div>
+ <div class="panel"><h3>From the parts list</h3><div class="seg" role="group" aria-label="Kind of part">${['Manager','Firefighter','Exile'].map(t=>`<button data-tab="${t}" aria-pressed="${tab===t}" class="t-${t}">${t}s</button>`).join('')}</div>
+ <p class="small">${{Manager:'Look ahead and plan, to keep bad things from happening.',Firefighter:'React fast once something is triggered, to make it stop.',Exile:'Tender, often young parts carrying hurt. Go gently.'}[tab]}</p>
+ <div class="chips">${G.LIST[tab].map(n=>`<button class="chip" data-pick="${esc(n)}" data-ptype="${tab}">${esc(n)}</button>`).join('')}</div></div>`}
+function vBuild(){const d=ui.draft;if(!d)return vGarden();const editing=d.id&&part(d.id);const exs=['calm','worried','joy','alarm'];const ex=exs[(ui.pv||0)%exs.length];
+ return`<button class="back" ${editing?`data-part="${esc(d.id)}"`:'data-go="add"'}>‹ Back</button><h2 class="light">${editing?'Change its look':'Create its sprite'}</h2>
+ <div class="panel preview"><button class="pvbtn" id="pvb" aria-label="See another expression">${A.creature(d.creature,d.color,d.acc,ex)}</button><p class="tiny center">Tap to see its moods</p></div>
+ <div class="panel"><label class="f" for="bname">Name</label><input type="text" id="bname" value="${esc(d.name)}">
+ <label class="f" for="btype">Kind of part</label><select id="btype">${G.TYPES.map(t=>`<option value="${t}" ${d.type===t?'selected':''}>${G.TYPE_LABEL[t]}</option>`).join('')}</select>
+ <label class="f">Creature</label><div class="opts">${CREATURES.map(([k,n])=>`<button class="opt" data-bc="${k}" aria-pressed="${d.creature===k}">${A.creature(k,d.color,'none','calm',{cls:''})}<span>${n}</span></button>`).join('')}</div>
+ <label class="f">Color</label><div class="row">${COLORS.map(([c,n])=>`<button class="sw" data-bcol="${c}" aria-pressed="${d.color===c}" aria-label="${n}" style="background:${c}"></button>`).join('')}</div>
+ <label class="f">Accessory</label><div class="opts">${ACCS.map(([k,n])=>`<button class="opt" data-ba="${k}" aria-pressed="${d.acc===k}">${A.creature(d.creature,d.color,k,'calm',{cls:''})}<span>${n}</span></button>`).join('')}</div></div>
+ <button class="btn pink big" id="plant">${editing?'Save its look':'Plant it in the garden'}</button>`}
+
+/* ---------- part page ---------- */
+function hearts(l){return`<span class="hearts" aria-label="Trust level ${l} of 5">${[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24" class="${i<=l?'':'off'}">${A.icon('heart').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`).join('')}</span>`}
+function pips(a){return`<span class="pips" aria-label="Activation ${a} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=a?'on':''}"></i>`).join('')}</span>`}
+function vPart(){
+ const p=part(ui.partId);if(!p)return`<button class="back" data-go="garden">‹ Garden</button><p class="banner">That part isn't here anymore.</p>`;
+ const li=G.levelInfo(p),a=G.activation(p),ex=parts().filter(x=>x.type==='Exile'),prot=parts().filter(x=>(x.guards||[]).includes(p.id));
+ const hist=[...St.all('moments').filter(m=>m.partId===p.id).map(m=>({...m,_t:m.at})),...St.all('sightings').filter(s=>s.partId===p.id).map(s=>({...s,_t:s.at,_s:1}))].sort((x,y)=>String(y._t).localeCompare(x._t));
+ let h=`<button class="back" data-go="garden">‹ Garden</button>
+ <div class="panel hero"><div class="herosprite">${sprite(p)}</div><div><h2>${esc(p.name)}</h2><span class="tag t-${typeOf(p)}">${G.TYPE_LABEL[typeOf(p)]}</span>${p.free?'<span class="tag t-free">Free</span>':''}
+ <div class="stat"><span>Mood</span><b>${esc(G.MOOD[G.expression(p)])}</b></div><div class="stat"><span>Activation</span>${pips(a)}</div><div class="stat"><span>Trust</span>${hearts(li.l)}</div>
+ <div class="xpline"><b>Lv ${li.l} ${esc(li.name)}</b><i class="bar"><i style="width:${li.pct}%"></i></i><span class="tiny">${li.toNext?li.toNext+' trust to next level':'Max level'}</span></div></div></div>`;
+ if(!St.readOnly)h+=`<button class="btn pink big" data-tend="${esc(p.id)}">${A.icon('heart')} Tend to ${esc(p.name)}</button><div class="row" style="margin:12px 0"><button class="btn ghost small" data-logfor="${esc(p.id)}">It showed up</button><button class="btn ghost small" data-edit="${esc(p.id)}">Change its look</button></div>`;
+ if(p.type==='Exile')h+=`<p class="banner">Exiles carry the tender stuff. Tend from a gentle distance here. Witnessing and unburdening go best with your therapist alongside.</p>`;
+ h+=`<div class="panel"><h3>Unlocks</h3><div class="unlocks">${G.actionsFor(p).map(x=>`<span class="ul${li.l>=x.lv?'':' locked'}">${A.icon(li.l>=x.lv?x.icon:'lock')}<span>${esc(x.name)}${li.l>=x.lv?'':`<em>Lv ${x.lv}</em>`}</span></span>`).join('')}</div></div>`;
+ h+=`<div class="panel"><h3>Ask Claude</h3><p class="small">A few curious questions you could bring to ${esc(p.name)}.</p><button class="btn ghost small" data-ask="part">Curious questions</button><div class="claude" id="askOut" hidden></div></div>`;
+ h+=`<details class="panel" ${ui.openProfile?'open':''} id="prof"><summary><h3>Its profile</h3></summary>${fieldsFor(p).filter(f=>f[0]!=='newRole'||p.newRole||p.type!=='Exile').map(([k,n,hint])=>`<label class="f" for="f-${k}">${n}${hint?`<span>${esc(hint)}</span>`:''}</label><textarea id="f-${k}" data-field="${k}" ${St.readOnly?'readonly':''}>${esc(p[k]||'')}</textarea>`).join('')}</details>`;
+ if(p.type==='Exile')h+=`<div class="panel"><h3>Protected by</h3>${prot.length?`<div class="chips">${prot.map(x=>`<button class="chip" data-part="${esc(x.id)}">${sprite(x,'av')}${esc(x.name)}</button>`).join('')}</div>`:'<p class="small">No protectors linked yet. A protector can tell you who it guards once it trusts you (Lv 3).</p>'}</div>`;
+ else h+=`<div class="panel"><h3>Who it protects</h3>${ex.length?`<div class="chips">${ex.map(x=>`<button class="chip" data-guard="${esc(x.id)}" aria-pressed="${(p.guards||[]).includes(x.id)}" ${St.readOnly?'disabled':''}>${sprite(x,'av')}${esc(x.name)}</button>`).join('')}</div>`:'<p class="small">No exiles planted yet.</p>'}</div>`;
+ h+=`<div class="panel"><h3>History</h3>${hist.length?hist.slice(0,10).map(entry).join(''):'<p class="small">Nothing yet.</p>'}</div>`;
+ if(!St.readOnly)h+=`<p class="center"><button class="btn ghost small" id="delPart">${ui.confirm==='part'?'Tap again to remove '+esc(p.name):'Remove this part'}</button></p>`;
+ return h}
+function entry(e){const p=part(e.partId),pr=p||{creature:'wisp',color:'#c9b8e8',acc:'none'};
+ if(e._s||e.situation!==undefined&&!e.actions){return`<div class="entry">${A.creature(pr.creature,pr.color,pr.acc,'worried',{cls:'cr'})}<div><p><b>${esc(label(p))}</b> showed up <span class="tiny">${esc(fshort(e.at))} ${esc(ftime(e.at))}</span></p>${e.situation?`<p>${esc(e.situation)}</p>`:''}${e.noticed?`<p class="small">${esc(e.noticed)}</p>`:''}<p class="tiny">${e.lead?esc(LEADS.find(l=>l[0]===e.lead)?.[1]||e.lead)+' · ':''}${e.intensity?'Intensity '+esc(e.intensity)+'/5':''}</p></div>${St.readOnly?'':`<button class="x" data-delsight="${esc(e.id)}" aria-label="Delete">${ui.confirm===e.id?'Delete?':'✕'}</button>`}</div>`}
+ const acts=(e.actions||[]).map(k=>G.ACTIONS[k]?.name).filter(Boolean);
+ return`<div class="entry moment">${A.creature(pr.creature,pr.color,pr.acc,e.endAct===0?'calm':'neutral',{cls:'cr',free:pr.free})}<div><p><b>Tended ${esc(label(p))}</b> <span class="tiny">${esc(fshort(e.at))} ${esc(ftime(e.at))}</span></p><p class="small">${acts.length?esc(acts.join(' · ')):'Checked in'}</p><p class="tiny">Activation ${esc(e.startAct)} → ${esc(e.endAct)} · +${esc(e.xp)} trust${e.unblended?' · unblended first':''}</p>${Object.entries(e.answers||{}).map(([q,a])=>`<p class="small"><i>${esc(q)}</i> ${esc(a)}</p>`).join('')}</div></div>`}
+
+/* ---------- encounter ---------- */
+function startTend(id){const p=part(id);if(!p)return;ui={view:'encounter',enc:{partId:id,phase:'check',feel:[],used:[],xp:0,startAct:G.activation(p),startLv:G.level(p),answers:{},asked:[],unblended:false,bubble:G.line(p),badgesBefore:[...badgesEarned()]}};render();scrollTo({top:0})}
+function vEncounter(){
+ const e=ui.enc,p=e&&part(e.partId);if(!p)return vGarden();
+ const li=G.levelInfo(p),a=G.activation(p),sc=G.scale(p);
+ const exprOverride=e.phase==='blended'||e.phase==='breathe'?'worried':undefined;
+ let h=`<div class="enc"><div class="enctop"><button class="back light" id="encExit">‹ ${e.phase==='end'?'Done':'Leave'}</button><span class="tiny light">Lv ${li.l} ${esc(li.name)}</span></div>
+ <div class="stage" id="stage"><div class="bubble">${esc(e.reply||e.bubble)}</div><div class="bigsprite${a>=4?' shake':''}" style="--sc:${sc.toFixed(2)}">${sprite(p,'cr',exprOverride)}</div>${e.phase==='blended'||e.phase==='breathe'?`<div class="shadow">${A.creature('wisp','#5b4a7a','none','angry')}</div>`:''}<div class="namebar"><b>${esc(p.name)}</b><span>${esc(G.MOOD[G.expression(p)])}</span></div></div>
+ <div class="meters panel"><div class="stat"><span>Activation</span>${pips(a)}</div><div class="stat"><span>Trust</span>${hearts(li.l)}</div><div class="xpline"><i class="bar"><i style="width:${li.pct}%"></i></i></div></div>`;
+ switch(e.phase){
+ case'check':h+=`<div class="panel"><h3>First, check in</h3><p>How do you feel toward ${esc(p.name)} right now?</p><div class="chips">${G.FEEL.map(([w])=>`<button class="chip" data-feel="${esc(w)}" aria-pressed="${e.feel.includes(w)}">${esc(w)}</button>`).join('')}</div><button class="btn big" id="feelGo" ${e.feel.length?'':'disabled'}>Continue</button></div>`;break;
+ case'blended':{const re=e.feel.filter(w=>!G.isSelfLike(w));h+=`<div class="panel"><h3>Another part has blended</h3><p>Feeling ${esc(re.join(', '))} toward ${esc(p.name)} means another part is stepping in. That's okay. It's protecting you too.</p><p>See if it's willing to give you a little room, just for now, so you can be with ${esc(p.name)}.</p><button class="btn mint big" id="breathe">Ask it to step back</button><div class="row" style="margin-top:10px"><button class="btn ghost small" id="meetOther">Get to know that part instead</button><button class="btn ghost small" id="encExit2">Stop for now</button></div></div>`;break}
+ case'breathe':h+=`<div class="panel center"><h3>Breathe with it</h3><div class="breath" aria-hidden="true"></div><p id="brText">Breathe in…</p><div id="brDone" hidden><p>Did it step back, even a little?</p><div class="row center"><button class="btn mint" id="brYes">Yes, a little</button><button class="btn ghost" id="brNo">Not really</button></div></div></div>`;break;
+ case'tend':{const acts=G.actionsFor(p);
+  h+=`<div class="panel"><h3>${e.used.length?'What next?':'What would you like to offer?'}</h3>${a===0&&e.startAct>0?`<p class="win">${esc(p.name)} has settled. You can keep visiting, or finish.</p>`:''}<div class="cards">${acts.map(x=>{const locked=li.l<x.lv,used=e.used.includes(x.key);return`<button class="card${locked?' locked':''}${used?' used':''}" data-act="${x.key}" ${locked||used?'disabled':''}>${A.icon(locked?'lock':x.icon)}<b>${esc(x.name)}</b><span>${locked?`Unlocks at Lv ${x.lv}`:used?'Offered':esc(x.desc)}</span></button>`}).join('')}</div><button class="btn big" id="finish" ${e.used.length?'':'disabled'}>Finish visit</button></div>`;break}
+ case'question':h+=`<div class="panel"><h3>Ask: “${esc(e.q[1])}”</h3><p class="small">Ask it inside, then wait. Write what comes, or just notice.</p><textarea id="qa" aria-label="What it said">${esc(e.qa||'')}</textarea><div class="row"><button class="btn" id="qDone">It answered</button><button class="btn ghost" id="qSkip">Just noticed</button></div></div>`;break;
+ case'protects':{const ex=parts().filter(x=>x.type==='Exile');h+=`<div class="panel"><h3>Who are you protecting?</h3><p class="small">Let it show you who or what it guards. Choose, or name a new one.</p>${ex.length?`<div class="chips">${ex.map(x=>`<button class="chip" data-pg="${esc(x.id)}" aria-pressed="${(e.pg||[]).includes(x.id)}">${sprite(x,'av')}${esc(x.name)}</button>`).join('')}</div>`:''}<label class="f" for="newEx">A new exile it showed you</label><input type="text" id="newEx" placeholder="e.g. The one who felt alone"><div class="row" style="margin-top:12px"><button class="btn" id="pgDone">Done</button><button class="btn ghost" id="pgSkip">It's not ready to say</button></div></div>`;break}
+ case'witness':h+=`<div class="panel"><h3>Witness it</h3><p>Let ${esc(p.name)} show you what it wants you to know. Only as much as feels okay. You can stop any time.</p><textarea id="wit" aria-label="What it showed you">${esc(e.wit||'')}</textarea><p class="small">This is often best done with your therapist alongside.</p><div class="row"><button class="btn" id="witDone">I saw it</button><button class="btn ghost" id="witSkip">Not today</button></div></div>`;break;
+ case'unburden':h+=`<div class="panel"><h3>Unburdening</h3><p>This is usually done with your therapist present, after ${esc(p.name)} has been fully witnessed.</p><label class="cb"><input type="checkbox" id="ubOk" ${e.ubOk?'checked':''}> I've done this work with my therapist, or she's with me now</label><p><b>Where would it like to release what it carries?</b></p><div class="cards el">${G.ELEMENTS.map(([k,n,d])=>`<button class="card${e.el===k?' sel':''}" data-el="${k}">${A.icon(k)}<b>${n}</b><span>${d}</span></button>`).join('')}</div><label class="f" for="ubWhat">What it's letting go of</label><input type="text" id="ubWhat" value="${esc(e.ubWhat||p.burden||'')}"><div class="row" style="margin-top:12px"><button class="btn pink" id="ubGo" ${e.ubOk&&e.el?'':'disabled'}>Release it</button><button class="btn ghost" id="ubSkip">Not yet</button></div></div>`;break;
+ case'role':h+=`<div class="panel"><h3>A new role</h3><p>Now that it doesn't have to work so hard, what would ${esc(p.name)} love to do instead?</p><textarea id="roleT">${esc(p.newRole||'')}</textarea><div class="row"><button class="btn" id="roleDone">Save its new role</button><button class="btn ghost" id="roleSkip">Not yet</button></div></div>`;break;
+ case'end':{const nb=[...badgesEarned()].filter(b=>!e.badgesBefore.includes(b));const lvUp=G.level(p)>e.startLv;
+  h+=`<div class="panel center end"><h3>Visit complete</h3>${lvUp?`<div class="levelup">${A.icon('star')}<b>Level up! ${esc(p.name)} is now ${esc(G.levelInfo(p).name)}</b></div>`:''}<div class="sumrow"><span><b>+${e.xp}</b>trust</span><span><b>${e.startAct} → ${a}</b>activation</span><span><b>${e.used.length}</b>offerings</span></div>${nb.map(k=>{const b=G.BADGES.find(x=>x[0]===k);return`<div class="badge new">${A.icon('star')}<span><b>${esc(b[1])}</b>${esc(b[2])}</span></div>`}).join('')}<p>Before you go, thank ${esc(p.name)} for letting you visit.</p><div class="row center"><button class="btn pink" id="endDone">Back to the garden</button><button class="btn ghost" data-part="${esc(p.id)}">See ${esc(p.name)}</button></div><button class="btn ghost small" data-ask="visit" style="margin-top:12px">Reflect with Claude</button><div class="claude" id="askOut" hidden></div></div>`;break}}
+ return h+'</div>'}
+function burst(kind){const st=$('#stage');if(!st)return;const ic={compassion:'heart',warmth:'warm',thanks:'star',curious:'search',space:'space',protects:'key',witness:'eye',unburden:'feather',role:'role'}[kind]||'heart';
+ for(let i=0;i<9;i++){const s=document.createElement('span');s.className='particle';s.innerHTML=A.icon(ic);s.style.left=(20+Math.random()*60)+'%';s.style.animationDelay=(i*70)+'ms';st.appendChild(s);setTimeout(()=>s.remove(),1800)}
+ st.querySelector('.bigsprite')?.classList.add('squish');buzz(20)}
+async function applyAction(k,extra={}){
+ const e=ui.enc;let p=part(e.partId);const x=G.ACTIONS[k];const before=G.activation(p),lvB=G.level(p);
+ let calm=x.calm,xp=x.xp,reply='';
+ if(k==='space'&&(G.level(p)<2||(before>=4&&G.level(p)<3))){calm=0;xp=3;reply=G.REPLY.space.refuse}
+ const na=Math.max(0,before-calm);
+ const f={activation:na,activatedAt:isoNow(),trust:G.trust(p)+xp};Object.assign(f,extra.fields||{});
+ p=await savePart(p,f);
+ if(!reply){const r=G.REPLY[k];reply=r?(r.ok&&(na<=2||!r.lo)?r.ok:r.lo||r.ok):G.line(p)}
+ if(k==='curious'||k==='compassion'||k==='thanks'||k==='warmth')reply=(G.REPLY[k]?.[na<=2?'ok':'lo']?G.REPLY[k][na<=2?'ok':'lo']+' ':'')+G.line(p);
+ e.used.push(k);e.xp+=xp;e.reply=reply;e.phase='tend';
+ if(G.level(p)>lvB){e.reply='✨ '+reply;toast(`${p.name} trusts you more: Lv ${G.level(p)}`)}
+ render();scrollTo({top:0,behavior:'smooth'});requestAnimationFrame(()=>burst(k))}
+async function finishVisit(){const e=ui.enc,p=part(e.partId);
+ await St.put('moments',{id:uid(),at:ldt(),partId:e.partId,kind:'encounter',feel:e.feel,actions:e.used,startAct:e.startAct,endAct:G.activation(p),xp:e.xp,unblended:e.unblended,answers:e.answers});
+ e.phase='end';render();scrollTo({top:0})}
+
+/* ---------- journal ---------- */
+function vJournal(){
+ const f=ui.filter||'';const items=[...St.all('sightings').map(s=>({...s,_t:s.at,_s:1})),...St.all('moments').map(m=>({...m,_t:m.at}))].filter(x=>!f||x.partId===f).sort((a,b)=>String(b._t).localeCompare(a._t));
+ let h=`<h2 class="light">Journal</h2><p class="light small">Every sighting and every visit. Patterns show up over time.</p>${St.readOnly?'':'<button class="btn pink" data-go="log">+ A part showed up</button>'}
+ <div class="chips" style="margin:14px 0"><button class="chip" data-filter="" aria-pressed="${!f}">All</button>${parts().map(p=>`<button class="chip" data-filter="${esc(p.id)}" aria-pressed="${f===p.id}">${sprite(p,'av')}${esc(p.name)}</button>`).join('')}</div>`;
+ if(items.length>=3)h+=`<div class="panel"><h3>Notice patterns</h3><p class="small">Claude looks across your recent entries and reflects back what stands out.</p><button class="btn ghost small" data-ask="patterns">Look for patterns</button><div class="claude" id="askOut" hidden></div></div>`;
+ if(!items.length)return h+`<p class="banner">Nothing yet. When a part shows up, log it here.</p>`;
+ let day='';for(const it of items){const d=String(it._t).slice(0,10);if(d!==day){day=d;h+=`<p class="day">${esc(fday(it._t))}</p>`}h+=entry(it)}
+ return h}
+function vLog(){
+ const d=ui.sd||(ui.sd={partId:ui.forPart||'',at:ldt(),situation:'',noticed:'',lead:'',intensity:3});
+ return`<button class="back" data-go="journal">‹ Journal</button><h2 class="light">A part showed up</h2><div class="panel">
+ <label class="f">Which part?</label><div class="chips">${parts().map(p=>`<button class="chip" data-sp="${esc(p.id)}" aria-pressed="${d.partId===p.id}">${sprite(p,'av')}${esc(p.name)}</button>`).join('')}<button class="chip" data-sp="" aria-pressed="${!d.partId}">Not sure which</button></div>
+ <label class="f" for="s-at">When</label><input type="datetime-local" id="s-at" data-sd="at" value="${esc(d.at)}">
+ <label class="f" for="s-sit">What was happening?</label><textarea id="s-sit" data-sd="situation">${esc(d.situation)}</textarea>
+ <label class="f" for="s-not">What did you notice?<span>Body, thoughts, urges, words</span></label><textarea id="s-not" data-sd="noticed">${esc(d.noticed)}</textarea>
+ <label class="f">Who was leading?</label><div class="chips">${LEADS.map(([k,n])=>`<button class="chip" data-lead="${k}" aria-pressed="${d.lead===k}">${n}</button>`).join('')}</div>
+ <label class="f">How activated was it?</label><div class="dots">${[1,2,3,4,5].map(n=>`<button data-int="${n}" aria-pressed="${d.intensity===n}" aria-label="Activation ${n}">${n}</button>`).join('')}</div></div>
+ <button class="btn pink big" id="saveSight">Save</button>`}
+
+/* ---------- map ---------- */
+function vMap(){
+ const ps=parts(),ex=ps.filter(p=>p.type==='Exile'),pr=ps.filter(p=>p.type==='Manager'||p.type==='Firefighter'),un=ps.filter(p=>!['Exile','Manager','Firefighter'].includes(p.type));
+ let h=`<h2 class="light">Your system</h2><p class="light small">Who protects whom, with Self above it all. Protectors reveal who they guard once they trust you.</p>`;
+ if(!ps.length)return h+`<p class="banner">Plant a few parts and your map will grow here.</p>`;
+ const W=400,Y={self:56,pr:170,ex:310,un:420},S=62,pos=new Map();
+ const place=(arr,y)=>arr.forEach((p,i)=>{const n=arr.length,sp=Math.min(W/(n+1),92),x0=W/2-sp*(n-1)/2;pos.set(p.id,{x:x0+i*sp,y})});
+ place(pr,Y.pr);place(ex,Y.ex);place(un,Y.un);const Hh=un.length?480:ex.length?370:230;
+ let s=`<svg class="scene mapsvg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Map of protectors and exiles"><rect width="${W}" height="${Hh}" fill="#2b1b55"/>`;
+ for(const p of pr)s+=`<path d="M200 ${Y.self+26}L${pos.get(p.id).x} ${Y.pr-S/2}" stroke="#ffd34d" stroke-width="2" opacity=".5" stroke-dasharray="3 5"/>`;
+ for(const p of pr)for(const g of(p.guards||[])){const a=pos.get(p.id),b=pos.get(g);if(a&&b)s+=`<path d="M${a.x} ${a.y+S/2}C${a.x} ${(a.y+b.y)/2},${b.x} ${(a.y+b.y)/2},${b.x} ${b.y-S/2}" fill="none" stroke="${p.type==='Firefighter'?'#ff9e6b':'#a98bff'}" stroke-width="4" stroke-linecap="round"/>`}
+ s+=`<svg x="168" y="${Y.self-32}" width="64" height="64" viewBox="0 0 100 100">${A.sun('calm',G.selfGlow(state()))}</svg>`;
+ [[pr,'Protectors',Y.pr],[ex,'Exiles',Y.ex],[un,'Not sure yet',Y.un]].forEach(([arr,t,y])=>{if(arr.length)s+=`<text x="12" y="${y-S/2-8}" class="maplbl">${t}</text>`});
+ for(const p of[...pr,...ex,...un]){const o=pos.get(p.id),nm=p.name.length>12?p.name.slice(0,11)+'…':p.name;s+=`<g class="tap" role="button" tabindex="0" data-part="${esc(p.id)}" aria-label="${esc(p.name)}"><svg x="${o.x-S/2}" y="${o.y-S/2}" width="${S}" height="${S}" viewBox="0 0 100 100">${sprite(p,'').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><text x="${o.x}" y="${o.y+S/2+12}" text-anchor="middle" class="maplbl c">${esc(nm)}</text></g>`}
+ h+=s+'</svg><p class="light tiny">Lilac lines: managers. Peach lines: firefighters.</p>';
+ if(!pr.some(p=>(p.guards||[]).length))h+=`<p class="banner">No links yet. Link them from a protector's page, or wait until a protector trusts you (Lv 3) and ask “What do you protect?” during a visit.</p>`;
+ return h}
+
+/* ---------- self ---------- */
+function flower(sc,size=300,mini=false){const c=size/2;let s=`<svg viewBox="0 0 ${size} ${size}" class="${mini?'':'flower'}" role="img" aria-label="Self energy flower">`;
+ G.CS.forEach(([k,n,col],i)=>{const a=i*45-90,v=+(sc?.[k]||0),L=size*.12+size*.3*(v/5),w=size*.075+size*.025*(v/5);s+=`<g transform="rotate(${a} ${c} ${c})"><ellipse cx="${c+L/2+size*.07}" cy="${c}" rx="${L/2+2}" ry="${w}" fill="${col}" stroke="${INK}" stroke-width="${mini?2:3}" opacity="${v?1:.3}"/></g>`});
+ return s+`<svg x="${c-size*.13}" y="${c-size*.13}" width="${size*.26}" height="${size*.26}" viewBox="0 0 100 100">${A.sun('joy',0).replace(/<circle cx="50" cy="50" r="4[^>]*>/,'')}</svg></svg>`}
+function vSelf(){
+ const sc=ui.sc||(ui.sc={scores:{},note:''}),st=state(),sl=G.selfLevel(G.selfXP(st)),earned=badgesEarned(),hist=[...st.selfchecks].sort((a,b)=>String(b.date).localeCompare(a.date));
+ let h=`<h2 class="light">Self energy</h2><div class="panel selfhead"><svg viewBox="0 0 100 100" class="bigsun">${A.sun('joy',G.selfGlow(st))}</svg><div><b class="lvl">Self Lv ${sl.l}</b><i class="bar"><i style="width:${sl.pct}%"></i></i><p class="tiny">${sl.toNext} XP to Lv ${sl.l+1}. Earned by noticing, tending and checking in.</p></div></div>
+ <div class="panel"><h3>The 8 Cs, right now</h3><p class="small">No right answer. Just notice how much of each is here.</p>${flower(sc.scores)}
+ ${G.CS.map(([k,n])=>`<div class="crow"><b>${n}</b><div class="dots" role="group" aria-label="${n}">${[1,2,3,4,5].map(v=>`<button data-c="${k}" data-v="${v}" aria-pressed="${(sc.scores[k]||0)>=v}" aria-label="${n} ${v}">${v}</button>`).join('')}</div></div>`).join('')}
+ <label class="f" for="c-note">A note<span>What's helping Self be here, or what's in the way?</span></label><textarea id="c-note" data-scn="1">${esc(sc.note)}</textarea>${St.readOnly?'':'<button class="btn pink big" id="saveSelf">Save check-in</button>'}</div>`;
+ if(hist.length)h+=`<div class="panel"><h3>Your Self garden</h3><div class="minis">${hist.slice(0,30).map(x=>`<figure>${flower(x.scores,100,true)}<figcaption>${esc(fshort(x.date))}</figcaption></figure>`).join('')}</div></div>`;
+ h+=`<div class="panel"><h3>Badges</h3><div class="badges">${G.BADGES.map(([k,n,d])=>`<div class="badge${earned.has(k)?'':' off'}">${A.icon(earned.has(k)?'star':'lock')}<span><b>${esc(n)}</b>${esc(d)}</span></div>`).join('')}</div></div>`;
+ return h}
+
+/* ---------- prep ---------- */
+function prepData(){const since=ui.since||ldate(new Date(Date.now()-7*864e5));const ss=St.all('sightings').filter(s=>String(s.at).slice(0,10)>=since).sort((a,b)=>String(a.at).localeCompare(b.at));const ms=St.all('moments').filter(m=>String(m.at).slice(0,10)>=since);const sc=St.all('selfchecks').filter(s=>String(s.date).slice(0,10)>=since);const qs=St.all('questions').filter(q=>!q.done);return{since,ss,ms,sc,qs}}
+function prepText(){const{since,ss,ms,sc,qs}=prepData();const by=new Map();ss.forEach(s=>{const k=label(part(s.partId));by.set(k,[...(by.get(k)||[]),s])});
+ let t=`Parts notes since ${fday(since)}\n\n`;
+ if(by.size){t+='Who showed up\n';for(const[k,a]of by){t+=`\n${k} (${a.length})\n`;a.forEach(s=>t+=`- ${fday(s.at)}: ${[s.situation,s.noticed].filter(Boolean).join('. ')}${s.lead?` [${LEADS.find(l=>l[0]===s.lead)?.[1]}]`:''}\n`)}}else t+='No sightings logged.\n';
+ if(ms.length){t+='\nVisits with parts\n';ms.forEach(m=>{t+=`- ${fday(m.at)}: ${label(part(m.partId))}, activation ${m.startAct} to ${m.endAct}${m.unblended?', had to unblend first':''}${(m.feel||[]).length?`, felt ${m.feel.join(', ')}`:''}\n`;Object.entries(m.answers||{}).forEach(([q,a])=>t+=`    ${q} ${a}\n`)})}
+ if(sc.length)t+='\nSelf energy (average out of 5)\n'+G.CS.map(([k,n])=>`- ${n}: ${(sc.reduce((a,x)=>a+(+x.scores?.[k]||0),0)/sc.length).toFixed(1)}`).join('\n')+'\n';
+ if(qs.length)t+='\nThings I want to bring up\n'+qs.map(q=>'- '+q.text).join('\n')+'\n';return t}
+function vPrep(){const{since,ss,ms}=prepData(),allq=St.all('questions').sort((a,b)=>String(a.created||'').localeCompare(b.created||''));
+ const counts=new Map();ss.forEach(s=>counts.set(s.partId||'',(counts.get(s.partId||'')||0)+1));const mx=Math.max(1,...counts.values());
+ return`<h2 class="light">Therapy prep</h2><p class="light small">Gather what came up so you walk into session with it in hand.</p>
+ <div class="panel"><label class="f" for="since">Since</label><input type="date" id="since" value="${esc(since)}" style="max-width:220px">
+ <h3 style="margin-top:16px">Who showed up</h3>${counts.size?[...counts].sort((a,b)=>b[1]-a[1]).map(([id,n])=>{const p=part(id);return`<div class="barrow">${p?sprite(p,'av'):'<span class="av"></span>'}<span class="bn">${esc(label(p))}</span><span class="track"><i style="width:${(n/mx*100).toFixed(0)}%"></i></span><b>${n}</b></div>`}).join(''):'<p class="small">No sightings in this stretch.</p>'}<p class="tiny">${ms.length} visit${ms.length===1?'':'s'} with parts in this stretch.</p></div>
+ <div class="panel"><h3>Things to bring up</h3><div class="qlist">${allq.map(q=>`<label class="cb"><input type="checkbox" data-q="${esc(q.id)}" ${q.done?'checked':''} ${St.readOnly?'disabled':''}><span style="${q.done?'text-decoration:line-through;opacity:.6':''}">${esc(q.text)}</span></label>`).join('')||'<p class="small">Nothing yet.</p>'}</div>
+ ${St.readOnly?'':`<div class="row nowrap" style="margin-top:10px"><input type="text" id="newq" placeholder="A question or something to explore" aria-label="New thing to bring up"><button class="btn small" id="addq">Add</button></div>`}</div>
+ <div class="panel"><h3>Your summary</h3><div class="row"><button class="btn small" id="copyPrep">Copy summary</button><button class="btn ghost small" data-ask="prep">Draft with Claude</button></div><div class="claude" id="askOut" hidden></div><details><summary>See the full summary</summary><pre class="claude" id="prepRaw"></pre></details></div>`}
+
+/* ---------- settings ---------- */
+function vSettings(){const cloud=St.mode==='cloud';
+ return`<button class="back" data-go="garden">‹ Garden</button><h2 class="light">Settings</h2>
+ <div class="panel"><h3>Where your garden is saved</h3><p>${cloud?'In your private Claude artifact. It follows you on any device where you open it in Claude, and you can share a view-only copy with your therapist from Share.':'On this device only, in this browser. Nothing is sent anywhere. Back it up now and then, and use the backup to move it to another device.'}</p></div>
+ <div class="panel"><h3>Backup</h3><p class="small">Save a backup file, or bring one in. Importing adds to what's here and updates matching items.</p><div class="row"><button class="btn" id="exp">Save a backup</button><label class="btn ghost" for="imp">Import a backup</label><input type="file" id="imp" accept="application/json,.json" hidden></div><textarea id="expText" hidden readonly aria-label="Backup text"></textarea></div>
+ ${cloud?'':`<div class="panel"><h3>Put it on your home screen</h3><p><b>iPhone:</b> in Safari, tap Share, then “Add to Home Screen.”<br><b>Android:</b> in Chrome, tap the menu, then “Install app” or “Add to Home screen.”</p></div>`}
+ <div class="panel"><h3>About</h3><p class="small">The Parts Garden is a companion for IFS-informed self-exploration. It isn't therapy and doesn't replace your therapist.</p><button class="btn ghost small" id="replayIntro">Replay the welcome</button></div>`}
+function vIntro(){const i=ui.step||0;const pages=[
+ ['Welcome to your garden','You are Self: the sun. Calm, curious, compassionate. Every part of you lives in this garden, and every one has a good reason for being here.',A.sun('joy',.9)],
+ ['Parts get activated','When a part shows up, it grows big and loud. Managers guard the gate, firefighters rush to the well, and exiles rest in the greenhouse.',A.creature('dragon','#ff6b5a','none','angry')],
+ ['Tend, don\'t fight','Visit a part from Self. Offer compassion, curiosity and thanks. Watch it settle, and earn its trust over time. Trust unlocks deeper work.',A.creature('gnome','#a98bff','crown','joy')]];
+ const[t,b,art]=pages[i];
+ return`<div class="intro panel center"><svg viewBox="0 0 100 100" class="introart">${art.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><h2>${t}</h2><p>${b}</p><div class="steps">${pages.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><button class="btn pink big" id="introNext">${i<2?'Next':'Start tending'}</button></div>`}
+
+const VIEWS={garden:vGarden,add:vAdd,build:vBuild,part:vPart,encounter:vEncounter,journal:vJournal,log:vLog,map:vMap,self:vSelf,prep:vPrep,settings:vSettings,intro:vIntro};
+let lastPhase='';function render(){hud();tabs();const ph=ui.view==='encounter'?ui.enc?.phase:'';if(ph&&ph!==lastPhase)scrollTo({top:0});lastPhase=ph;$('#main').innerHTML=(VIEWS[ui.view]||vGarden)();const r=$('#prepRaw');if(r)r.textContent=prepText();if(ui.view==='encounter'&&ui.enc?.phase==='breathe')runBreath()}
+function softRender(){const a=document.activeElement;if(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){dirty=true;hud();return}if(ui.view==='encounter'&&ui.enc?.phase==='breathe'){hud();return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(dirty&&!(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){dirty=false;render()}},60));
+let brT=[];function runBreath(){brT.forEach(clearTimeout);brT=[];const seq=['Breathe in…','Breathe out…','Breathe in…','Breathe out…'];seq.forEach((t,i)=>brT.push(setTimeout(()=>{const el=$('#brText');if(el)el.textContent=t},i*4000)));brT.push(setTimeout(()=>{const d=$('#brDone'),t=$('#brText');if(d)d.hidden=false;if(t)t.textContent='Gently ask it to give you some room.'},16000))}
+
+/* ---------- Claude ---------- */
+const VOICE='You are a warm, grounded companion helping a psychologist explore her own parts using Internal Family Systems. Speak to her as "you". Warm, direct, conversational, non-preachy. Never use em dashes. Do not diagnose. Every part has a positive intent. Do not push her toward exile work on her own; suggest bringing tender material to her therapist. Keep it short.';
+const pText=p=>[['Name',p.name],['Type',G.TYPE_LABEL[typeOf(p)]],['Trust level',G.levelInfo(p).name],['Current mood',G.MOOD[G.expression(p)]],...fieldsFor(p).map(f=>[f[1],p[f[0]]])].filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join('\n');
+const sText=s=>`${String(s.at).replace('T',' ')} | ${label(part(s.partId))} | leading: ${s.lead||'?'} | activation ${s.intensity||'?'}/5 | ${s.situation||''} | ${s.noticed||''}`;
+const mText=m=>`${String(m.at).replace('T',' ')} | visited ${label(part(m.partId))} | felt ${(m.feel||[]).join(', ')} | offered ${(m.actions||[]).join(', ')} | activation ${m.startAct}->${m.endAct}${m.unblended?' | unblended first':''} | ${Object.entries(m.answers||{}).map(([q,a])=>q+' '+a).join(' / ')}`;
+function promptFor(k){
+ if(k==='part'){const p=part(ui.partId);return`Here is one of her parts:\n${pText(p)}\n\nRecent entries:\n${St.all('sightings').filter(s=>s.partId===p.id).slice(-6).map(sText).join('\n')}\n${St.all('moments').filter(m=>m.partId===p.id).slice(-4).map(mText).join('\n')}\n\nOffer 4 short, gentle, curious questions she could ask this part from Self. ${p.type==='Exile'?'This is an exile: keep them very gentle and about connection, and add one line that deeper work is best with her therapist.':''} Number them, with one short intro line.`}
+ if(k==='visit'){const e=ui.enc,p=part(e.partId);return`She just visited this part:\n${pText(p)}\n\nThe visit: felt ${e.feel.join(', ')}; ${e.unblended?'had to ask a blended part to step back first; ':''}offered ${e.used.map(x=>G.ACTIONS[x].name).join(', ')}; activation went from ${e.startAct} to ${G.activation(p)}. What it said: ${Object.entries(e.answers).map(([q,a])=>q+' '+a).join(' / ')||'nothing written'}\n\nReflect back in 3 or 4 sentences what seems meaningful about this visit, and offer one thing she might be curious about next time.`}
+ if(k==='patterns'){const all=[...St.all('sightings').map(sText),...St.all('moments').map(mText)].sort().reverse().slice(0,40);return`Her parts: ${parts().map(p=>`${p.name} (${G.TYPE_LABEL[typeOf(p)]})`).join(', ')}\n\nRecent entries, newest first:\n${all.join('\n')}\n\nReflect back 3 or 4 short patterns (times, situations, parts that travel together, when Self was leading). Then one curious question to sit with. Only describe what the entries show.`}
+ if(k==='prep')return`She has therapy soon. Her notes:\n\n${prepText()}\n\nDraft a short summary (under 150 words) in first person as her own notes: which parts were most active and when, how Self showed up, and 2 or 3 threads worth bringing up. Plain text.`}
+async function askClaude(k,btn){const out=$('#askOut');if(!out)return;const prompt=VOICE+'\n\n'+promptFor(k);out.hidden=false;
+ if(!St.canAsk()){out.innerHTML=`<p>Claude can't be reached from here, but you can take this to the Claude app.</p><button class="btn small" id="copyPrompt">Copy prompt for Claude</button>`;out.dataset.prompt=prompt;return}
+ btn.disabled=true;out.textContent='Thinking…';
+ try{const t=await St.ask(prompt,t=>{out.textContent=t});out.textContent=t??'Asking Claude isn\'t available right now.'}catch(e){out.textContent=e?.code==='rate_limited'?'Claude needs a short breather. Try again in a minute.':e?.code==='not_granted'?'Asking Claude wasn\'t allowed.':'Something went wrong asking Claude.'}
+ btn.disabled=false}
+
+/* ---------- events ---------- */
+function newDraft(name,type){go('build',{draft:{name,type,creature:DEF_CREATURE[type]||'wisp',color:COLORS[Math.floor(Math.random()*COLORS.length)][0],acc:'none'}})}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied');return true}catch(e){toast('Couldn\'t copy. Select the text instead.');return false}}
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button,[data-go],[data-part],label[for=imp]');if(!b)return;const d=b.dataset,e=ui.enc;
+ if(d.go){go(d.go,d.go==='log'?{forPart:''}:{});if(d.go==='log')ui.sd=null;return}
+ if(d.tend){startTend(d.tend);return}
+ if(d.tendnext){const a=parts().sort((x,y)=>G.activation(y)-G.activation(x))[0];a?startTend(a.id):go('add');return}
+ if(d.part!==undefined&&!d.guard&&!d.pg){go('part',{partId:d.part});return}
+ if(d.ask){askClaude(d.ask,b);return}
+ if(b.id==='copyPrompt'){copy($('#askOut').dataset.prompt);return}
+ /* plant */
+ if(d.tab){ui.tab=d.tab;ui.own=$('#ownname')?.value||'';render();return}
+ if(d.pick){newDraft(d.pick,d.ptype);return}
+ if(b.id==='ownGo'){const n=$('#ownname').value.trim();if(!n){$('#ownname').focus();return}newDraft(n,'Unsure');return}
+ if(b.id==='pvb'){ui.pv=(ui.pv||0)+1;render();return}
+ if(d.bc){ui.draft.creature=d.bc;render();return}
+ if(d.bcol){ui.draft.color=d.bcol;render();return}
+ if(d.ba){ui.draft.acc=d.ba;render();return}
+ if(b.id==='plant'){const dr=ui.draft;dr.name=($('#bname').value||'').trim()||'New part';dr.type=$('#btype').value;const old=dr.id&&part(dr.id);
+  const p=old?Object.assign({},old,{name:dr.name,type:dr.type,creature:dr.creature,color:dr.color,acc:dr.acc,updated:isoNow()}):{id:uid(),name:dr.name,type:dr.type,creature:dr.creature,color:dr.color,acc:dr.acc,trust:0,activation:0,guards:[],created:ldt()};
+  await St.put('parts',p);toast(old?'Saved':`${p.name} is planted`);buzz(30);go('part',{partId:p.id});return}
+ if(d.edit){const p=part(d.edit);go('build',{draft:{id:p.id,name:p.name,type:p.type,creature:p.creature,color:p.color,acc:p.acc}});return}
+ if(d.guard){const p=part(ui.partId),gs=new Set(p.guards||[]);gs.has(d.guard)?gs.delete(d.guard):gs.add(d.guard);await savePart(p,{guards:[...gs]});render();return}
+ if(d.logfor){ui.sd=null;go('log',{forPart:d.logfor});return}
+ if(b.id==='delPart'){if(ui.confirm!=='part'){ui.confirm='part';render();return}const id=ui.partId;for(const x of parts())if((x.guards||[]).includes(id))await savePart(x,{guards:x.guards.filter(g=>g!==id)});await St.del('parts',id);toast('Removed');go('garden');return}
+ if(d.delsight){if(ui.confirm!==d.delsight){ui.confirm=d.delsight;render();return}ui.confirm=null;await St.del('sightings',d.delsight);render();return}
+ /* journal + log */
+ if(d.filter!==undefined){ui.filter=d.filter;render();return}
+ if(d.sp!==undefined){ui.sd.partId=d.sp;render();return}
+ if(d.lead){ui.sd.lead=ui.sd.lead===d.lead?'':d.lead;render();return}
+ if(d.int){ui.sd.intensity=+d.int;render();return}
+ if(b.id==='saveSight'){const s=Object.assign({id:uid(),created:isoNow()},ui.sd);if(!s.situation&&!s.noticed&&!s.partId){toast('Pick a part or add a note');return}await St.put('sightings',s);
+  const p=part(s.partId);if(p&&s.intensity)await savePart(p,{activation:Math.max(G.activation(p),+s.intensity),activatedAt:isoNow()});
+  toast('Logged');ui.sd=null;if(p&&s.intensity>=2&&!St.readOnly){go('part',{partId:p.id});toast(`${p.name} could use a visit`)}else go('journal');return}
+ /* self */
+ if(d.c){const v=+d.v;ui.sc.scores[d.c]=ui.sc.scores[d.c]===v?v-1:v;render();return}
+ if(b.id==='saveSelf'){if(!Object.keys(ui.sc.scores).length){toast('Tap a few numbers first');return}await St.put('selfchecks',{id:uid(),date:ldt(),scores:ui.sc.scores,note:ui.sc.note});ui.sc=null;toast('Check-in saved. The sun shines a little brighter.');render();return}
+ /* prep */
+ if(b.id==='addq'){const t=$('#newq').value.trim();if(!t)return;await St.put('questions',{id:uid(),text:t,done:false,created:isoNow()});render();$('#newq')?.focus();return}
+ if(b.id==='copyPrep'){copy(prepText());return}
+ /* settings */
+ if(b.id==='exp'){const txt=St.exportJSON(),name=`parts-garden-backup-${ldate()}.json`;
+  if(St.mode==='device'){try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup saved');return}catch(e){}}
+  const ta=$('#expText');ta.hidden=false;ta.value=txt;await copy(txt);toast('Backup copied. Paste it into a note or file.');return}
+ if(b.id==='replayIntro'){go('intro',{step:0});return}
+ if(b.id==='introNext'){if((ui.step||0)<2){ui.step=(ui.step||0)+1;render()}else{St.setting('seenIntro',1);go(parts().length?'garden':'add')}return}
+ /* encounter */
+ if(!e)return;
+ if(b.id==='encExit'||b.id==='encExit2'){if(e.phase!=='end'&&e.used.length){await finishVisit();return}brT.forEach(clearTimeout);go('part',{partId:e.partId});return}
+ if(d.feel){const i=e.feel.indexOf(d.feel);i<0?e.feel.push(d.feel):e.feel.splice(i,1);render();return}
+ if(b.id==='feelGo'){if(e.feel.some(w=>!G.isSelfLike(w))){e.phase='blended'}else{e.phase='tend';e.reply=e.bubble}render();return}
+ if(b.id==='breathe'){e.phase='breathe';render();return}
+ if(b.id==='brYes'){e.unblended=true;e.feel=e.feel.filter(G.isSelfLike);e.phase='check';e.reply='Okay… you seem a little more here now.';toast('Nice unblending');render();return}
+ if(b.id==='brNo'){e.phase='blended';e.reply='';render();return}
+ if(b.id==='meetOther'){go('add',{own:''});toast('Name the part that showed up');return}
+ if(d.act){const k=d.act;if(k==='curious'){e.q=G.question(part(e.partId),e.asked);e.qa='';e.phase='question'}else if(k==='protects'){e.pg=[...(part(e.partId).guards||[])];e.phase='protects'}else if(k==='witness'){e.phase='witness'}else if(k==='unburden'){e.phase='unburden'}else if(k==='role'){e.phase='role'}else{applyAction(k);return}render();return}
+ if(b.id==='qDone'||b.id==='qSkip'){const ans=b.id==='qDone'?($('#qa').value||'').trim():'';e.asked.push(e.q[1]);const f={};if(ans){e.answers[e.q[1]]=ans;if(e.q[2]){const p=part(e.partId),cur=p[e.q[2]];f[e.q[2]]=cur?cur+'\n'+ans:ans}}await applyAction('curious',{fields:f});return}
+ if(d.pg){const i=(e.pg||[]).indexOf(d.pg);i<0?e.pg.push(d.pg):e.pg.splice(i,1);render();return}
+ if(b.id==='pgDone'){const nm=($('#newEx').value||'').trim();if(nm){const ex={id:uid(),name:nm,type:'Exile',creature:'fairy',color:'#ff8fc0',acc:'none',trust:0,activation:0,guards:[],created:ldt()};await St.put('parts',ex);e.pg.push(ex.id);toast(`${nm} planted in the greenhouse`)}e.answers['Who do you protect?']=e.pg.map(id=>label(part(id))).join(', ')||'(not ready to say)';await applyAction('protects',{fields:{guards:[...new Set(e.pg)]}});return}
+ if(b.id==='pgSkip'){e.phase='tend';e.reply='Not yet. I need to know you more first.';e.used.push('protects');render();return}
+ if(b.id==='witDone'){const w=($('#wit').value||'').trim();if(w)e.answers['What it showed me']=w;await applyAction('witness');return}
+ if(b.id==='witSkip'){e.phase='tend';render();return}
+ if(d.el){e.el=d.el;e.ubWhat=$('#ubWhat')?.value||'';render();return}
+ if(b.id==='ubGo'){const what=($('#ubWhat').value||'').trim();e.answers['Released to '+e.el]=what||'its burden';await applyAction('unburden',{fields:{free:true,freedAt:isoNow(),releasedTo:e.el}});toast('It\'s free');return}
+ if(b.id==='ubSkip'){e.phase='tend';render();return}
+ if(b.id==='roleDone'){const r=($('#roleT').value||'').trim();const p=part(e.partId);const freeAll=(p.guards||[]).length&&(p.guards||[]).every(g=>part(g)?.free);await applyAction('role',{fields:Object.assign({newRole:r},freeAll&&r?{free:true}:{})});return}
+ if(b.id==='roleSkip'){e.phase='tend';render();return}
+ if(b.id==='finish'){await finishVisit();return}
+ if(b.id==='endDone'){go('garden');return}
+});
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('g[role=button]')){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+ if(ev.key==='Enter'&&ev.target.id==='newq'){ev.preventDefault();$('#addq')?.click()}if(ev.key==='Enter'&&ev.target.id==='ownname'){ev.preventDefault();$('#ownGo')?.click()}});
+document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
+ if(d.sd&&ui.sd)ui.sd[d.sd]=t.value;if(d.scn&&ui.sc)ui.sc.note=t.value;if(t.id==='ownname')ui.own=t.value;if(t.id==='bname'&&ui.draft)ui.draft.name=t.value;
+ if(ui.enc){if(t.id==='qa')ui.enc.qa=t.value;if(t.id==='wit')ui.enc.wit=t.value;if(t.id==='ubWhat')ui.enc.ubWhat=t.value}});
+document.addEventListener('change',async ev=>{const t=ev.target,d=t.dataset;
+ if(d.field){const p=part(ui.partId);if(p&&(p[d.field]||'')!==t.value){ui.openProfile=true;await savePart(p,{[d.field]:t.value});toast('Saved')}}
+ if(t.id==='btype'&&ui.draft){const dr=ui.draft;if(dr.creature===DEF_CREATURE[dr.type])dr.creature=DEF_CREATURE[t.value];dr.type=t.value;render()}
+ if(t.id==='since'){ui.since=t.value;render()}
+ if(t.id==='ubOk'&&ui.enc){ui.enc.ubOk=t.checked;ui.enc.ubWhat=$('#ubWhat')?.value||'';render()}
+ if(d.q){const q=St.get('questions',d.q);if(q){await St.put('questions',Object.assign({},q,{done:t.checked}));render()}}
+ if(t.id==='imp'&&t.files?.[0]){try{const n=await St.importJSON(await t.files[0].text());toast(`Imported ${n} items`);go('garden')}catch(e){toast(e.message||'Couldn\'t read that file')}}});
+document.addEventListener('toggle',ev=>{if(ev.target.id==='prof')ui.openProfile=ev.target.open},true);
+$('#fab').addEventListener('click',()=>{ui.sd=null;go('log',{forPart:ui.view==='part'?ui.partId:''})});
+
+/* ---------- boot ---------- */
+St.on(softRender);
+function start(saved){if(saved&&saved.view)ui=saved;else if(!St.setting('seenIntro'))ui={view:'intro',step:0};render();H?.snapshot?.(()=>ui);St.init()}
+H?.ready?H.ready(start):start(H?.data??{});
+if('serviceWorker'in navigator&&!window.claude&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
