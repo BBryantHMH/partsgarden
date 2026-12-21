@@ -12,6 +12,7 @@ function addDef(id,html){if(made.has(id))return;made.add(id);if(typeof document=
  defs.insertAdjacentHTML('beforeend',html)}
 /* g(c): a rounded, lit-from-top-left fill for colour c */
 function g(c){c=c.toLowerCase();const id='pg'+c.slice(1);addDef(id,`<radialGradient id="${id}" cx=".4" cy=".32" r=".78" fx=".3" fy=".2"><stop offset="0" stop-color="${shade(c,.62)}"/><stop offset=".42" stop-color="${c}"/><stop offset=".86" stop-color="${shade(c,-.22)}"/><stop offset="1" stop-color="${shade(c,-.34)}"/></radialGradient>`);return`url(#${id})`}
+function lg(c){c=c.toLowerCase();const id='pgl'+c.slice(1);addDef(id,`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,.6)}"/><stop offset=".55" stop-color="${shade(c,.15)}"/><stop offset="1" stop-color="${c}"/></linearGradient>`);return`url(#${id})`}
 function hl(){addDef('pghl','<radialGradient id="pghl"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>');return'url(#pghl)'}
 function glowG(c){const id='pgw'+c.slice(1);addDef(id,`<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`);return`url(#${id})`}
 function shadowG(){addDef('pgsh','<radialGradient id="pgsh"><stop offset="0" stop-color="#2a1f3d" stop-opacity=".42"/><stop offset="1" stop-color="#2a1f3d" stop-opacity="0"/></radialGradient>');return'url(#pgsh)'}
@@ -94,5 +95,5 @@ const ICONS={
  light:()=>`<circle cx="12" cy="12" r="9" fill="${glowG('#fff3a6')}"/><circle cx="12" cy="12" r="5" fill="${g('#fff3a6')}" ${st('#ffd34d',1.6)}/>`};
 function icon(k,cls='ic'){return`<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${ICONS[k]?ICONS[k]():''}</svg>`}
 
-window.PGArt={creature,sun,icon,face,shade,g,hl,glowG,shadowG,INK};
+window.PGArt={creature,sun,icon,face,shade,g,lg,hl,glowG,shadowG,INK};
 })();
