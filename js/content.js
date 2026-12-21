@@ -13,7 +13,7 @@ const LESSONS=[
   body:['Firefighters are protectors too, but they react after a painful feeling has been triggered. Their job is to put out the emotional fire, fast.','They might binge, scroll, snap, numb out or rush into something else. They don\'t think about consequences, because in the moment the fire feels like an emergency. Their intent is still to protect you.'],
   quiz:{q:'What is a firefighter trying to do?',a:['Plan your week','Make a painful feeling stop, right now','Punish you'],c:1}},
  {id:'exiles',title:'Exiles',tag:'Tender parts',unlock:(st,i)=>i.types.Exile||i.selfLv>=2,hint:'Plant an exile or reach Self Lv 2',
-  body:['Exiles are often young parts that got hurt and took on painful beliefs, like "I\'m not enough" or "I\'m alone." Those beliefs are called burdens.','The protectors keep exiles tucked away so their pain doesn\'t overwhelm you. In your garden, exiles live in the greenhouse and carry a little pack. That pack is their burden.'],
+  body:['Exiles are often young parts that got hurt and took on painful beliefs, like "I\'m not enough" or "I\'m alone." Those beliefs are called burdens.','The protectors keep exiles tucked away so their pain doesn\'t overwhelm you. In your forest, exiles live inside the hollow tree and carry a little pack. That pack is their burden.'],
   quiz:{q:'In IFS, a "burden" is…',a:['A chore a manager assigns','A painful belief or feeling a part took on from hard experiences','A firefighter\'s favorite habit'],c:1}},
  {id:'intent',title:'Every part means well',tag:'Core idea',unlock:(st,i)=>i.visits>=1,hint:'Finish your first visit',
   body:['A key IFS idea: there are no bad parts. Even the ones that cause trouble are trying to help, usually in the only way they learned.','When you get curious about what a part is trying to do for you, it often relaxes. Fighting a part usually makes it dig in harder.'],
@@ -42,13 +42,13 @@ const LESSONS=[
 
 /* Garden decorations, bought with sunbeams. Drawn in app.js at fixed spots in the scene. */
 const DECOR=[
- {id:'lights',name:'Twinkle lights',cost:40,desc:'Strung along the garden gate'},
+ {id:'lights',name:'Twinkle lights',cost:40,desc:'Strung along the mushroom gate'},
  {id:'mushrooms',name:'Fairy ring',cost:50,desc:'A circle of tiny toadstools'},
  {id:'ducks',name:'Pond ducks',cost:70,desc:'Two ducks paddling at the well'},
- {id:'bench',name:'Garden bench',cost:60,desc:'A cozy spot in the meadow'},
+ {id:'bench',name:'Garden bench',cost:60,desc:'A cozy spot in the clearing'},
  {id:'birdhouse',name:'Birdhouse',cost:80,desc:'Someone lives here'},
  {id:'kite',name:'Kite',cost:100,desc:'Flying over the hills'},
- {id:'fountain',name:'Fountain',cost:120,desc:'Bubbling by the greenhouse'},
+ {id:'fountain',name:'Fountain',cost:120,desc:'Bubbling by the hollow tree'},
  {id:'rainbow',name:'Rainbow',cost:200,desc:'Arcs across the sky'},
  {id:'balloon',name:'Hot air balloon',cost:260,desc:'Drifts past now and then'}];
 /* Special accessories, also bought with sunbeams */
