@@ -385,6 +385,29 @@ pre.claude{margin:10px 0 0}
 .wm .t{font:800 14px "Baloo 2",sans-serif;color:#8a7fa3;letter-spacing:.05em;margin-left:2px}
 .wm .p{font:800 30px "Baloo 2",sans-serif;color:#ff4fa3;text-shadow:0 2px 0 #fff,0 3px 0 #ffd0e6}
 .wm em{font-style:normal;color:#1fae84;text-shadow:0 2px 0 #fff,0 3px 0 #c9f5e2}
+/* garden swipe panels */
+body.gview{padding-bottom:0;overflow:hidden}
+body.gview main{padding:0;max-width:none}
+.gtabs{display:flex;align-items:center;gap:10px;padding:8px 14px 6px;max-width:760px;margin:0 auto}
+.gmark{width:36px;height:36px;flex:none}
+.gtabs .iconbtn{width:42px;height:42px;color:#6e6585}
+.pills{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#f4f0fa;border-radius:999px;padding:4px;gap:4px;box-shadow:inset 0 2px 3px #2a1f3d14}
+.pills button{border:0;background:none;border-radius:999px;min-height:40px;font:800 16px "Baloo 2",sans-serif;color:var(--soft);position:relative}
+.pills button[aria-selected=true]{background:linear-gradient(180deg,#fff,#fff4fa);color:var(--pink);box-shadow:0 2px 0 #f0d6e6}
+.pdot{position:absolute;top:-3px;right:4px;min-width:19px;height:19px;border-radius:10px;background:var(--pink);color:#fff;font:800 12px/19px "Baloo 2",sans-serif;font-style:normal;padding:0 5px;box-shadow:0 2px 0 #d61f77}
+.pdot.gift{background:var(--lemon);color:var(--ink);box-shadow:0 2px 0 #e6c200;animation:pop 1.2s ease-in-out infinite}
+.swipe{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.swipe::-webkit-scrollbar{display:none}
+.gp{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:2px max(12px,calc((100% - 760px)/2)) 24px}
+.gp .stagewrap{max-width:560px;margin:0 auto}
+.gp .playrow{margin:10px auto 0;max-width:560px}
+.swipehint{text-align:center;font-size:13px;color:var(--soft);font-weight:800;margin:8px 0 0}
+.walk{transform-box:fill-box;transform-origin:50% 100%;animation:walk 10s ease-in-out infinite}
+@keyframes walk{0%,100%{transform:translateX(calc(var(--a)*-1)) rotate(0)}10%{transform:translateX(calc(var(--a)*-.7)) rotate(-3deg)}20%{transform:translateX(calc(var(--a)*-.4)) rotate(3deg)}30%,40%{transform:translateX(0) rotate(0)}50%{transform:translateX(calc(var(--a)*.4)) rotate(-3deg)}60%{transform:translateX(calc(var(--a)*.7)) rotate(3deg)}70%,80%{transform:translateX(var(--a)) rotate(0)}90%{transform:translateX(calc(var(--a)*-.3)) rotate(-3deg)}}
+.chat{transform-box:fill-box;transform-origin:70% 100%;opacity:0;animation:chat 10s ease-in-out infinite}
+@keyframes chat{0%,66%,100%{opacity:0;transform:scale(.3)}70%,86%{opacity:1;transform:scale(1)}90%{opacity:0;transform:scale(.6)}}
+.chatt{font:800 12px "Baloo 2",sans-serif;fill:#ff3d97}
+.chip.taken{opacity:.55;background:#f1eef6;box-shadow:none;border-style:dashed;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:380px){.cards{grid-template-columns:minmax(0,1fr)}.herosprite svg{width:100px;height:100px}}
 </style>

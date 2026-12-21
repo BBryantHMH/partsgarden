@@ -46,7 +46,7 @@ function badgesEarned(){const st=state(),t=ldate();return new Set(G.BADGES.filte
 /* ---------- UI state (kept across reloads) ---------- */
 let ui={view:'garden'},dirty=false;
 const H=window.claude?.hot;
-function go(view,extra={}){ui=Object.assign({view},extra);render();scrollTo({top:0})}
+function go(view,extra={}){const gp=ui.gp;ui=Object.assign({view},extra);if(view==='garden'&&extra.gp===undefined)ui.gp=gp||0;render();scrollTo({top:0})}
 
 /* ---------- HUD + tabs ---------- */
 const TABS=[['garden','Garden'],['journal','Journal'],['learn','Learn'],['shop','Shop'],['self','Self']];
@@ -55,10 +55,10 @@ function hud(){const st=state(),sl=G.selfLevel(G.selfXP(st)),sk=G.streak(st,ldat
 function tabs(){const top={part:'garden',add:'garden',build:'garden',encounter:'garden',log:'journal',settings:'garden',intro:'garden',map:'garden',prep:'journal',lesson:'learn'}[ui.view]||ui.view;
  $('#tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-go="${k}" ${top===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${A.icon(k).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><span>${n}</span></button>`).join('');
  $('#tabs').hidden=ui.view==='encounter';
- $('#fab').hidden=St.readOnly||['log','build','encounter','add','intro','settings'].includes(ui.view)}
+ $('#fab').hidden=St.readOnly||['log','build','encounter','add','intro','settings','garden'].includes(ui.view)}
 
 /* ---------- garden ---------- */
-const ZONES={Manager:{x:10,y:266,w:186,h:92,t:'Mushroom gate',s:'Managers',lx:72,ly:224,c:'#cdbbff',d:'#ffffff'},Firefighter:{x:204,y:262,w:186,h:96,t:'The well',s:'Firefighters',lx:262,ly:224,c:'#ffb8a8',d:'#ffd34d'},Unsure:{x:14,y:388,w:248,h:56,t:'Mossy clearing',s:'Not sure yet',lx:326,ly:384,c:'#a8f0d0',d:'#a98bff'},Exile:{x:96,y:508,w:208,h:86,t:'Hollow tree',s:'Exiles',lx:200,ly:470,c:'#ffc4e2',d:'#7fd6ff'}};
+const ZONES={Manager:{x:8,y:266,w:190,h:92,t:'Mushroom gate',s:'Managers',lx:72,ly:224,c:'#cdbbff',d:'#ffffff',max:124},Firefighter:{x:202,y:266,w:190,h:92,t:'The well',s:'Firefighters',lx:262,ly:224,c:'#ffb8a8',d:'#ffd34d',max:124},Unsure:{x:14,y:392,w:236,h:60,t:'Mossy clearing',s:'Not sure yet',lx:326,ly:416,c:'#a8f0d0',d:'#a98bff',max:84},Exile:{x:96,y:492,w:208,h:84,t:'Hollow tree',s:'Exiles',lx:200,ly:452,c:'#ffc4e2',d:'#7fd6ff',max:104}};
 function slots(z,n){if(!n)return[];let best={s:0};for(let c=1;c<=n;c++){const r=Math.ceil(n/c),s=Math.min(z.w/c,z.h/r-12,70);if(s>best.s)best={s,c,r}}
  const{s,c,r}=best,cw=z.w/c,rh=z.h/r;return Array.from({length:n},(_,i)=>{const row=Math.floor(i/c),col=i%c,inRow=Math.min(c,n-row*c),off=(z.w-inRow*cw)/2;return{x:z.x+off+col*cw+cw/2,y:z.y+row*rh+rh/2-6,s}})}
 
@@ -129,9 +129,13 @@ function scene(){
  <g class="fflies">${Array.from({length:14},(_,i)=>{const x=20+((i*53)%360),y=200+((i*97)%360);return`<g class="ffly" style="animation-delay:-${(i*.9)%6}s;animation-duration:${5+i%4}s"><circle cx="${x}" cy="${y}" r="6" fill="${A.glowG('#fff3a6')}"/><circle cx="${x}" cy="${y}" r="1.8" fill="#fffbe0"/></g>`}).join('')}</g>
  <g class="bflies">${bfly('M40 330C90 290 140 350 190 320S300 300 360 340S240 380 160 360S0 370 40 330Z',22,'#ff8fc0',0)}${bfly('M360 420C300 380 250 440 200 410S90 400 40 430S150 470 230 450S420 460 360 420Z',26,'#a98bff',8)}</g>`;
  for(const[t,z]of Object.entries(ZONES))s+=sign(z.lx,z.ly,z.t,z.s,z.c,z.d);
- for(const t of G.TYPES){const ps=parts().filter(p=>typeOf(p)===t),sl=slots(ZONES[t],ps.length);
-  ps.forEach((p,i)=>{const o=sl[i],sc=G.scale(p),sz=o.s*sc,a=G.activation(p),nm=p.name.length>14?p.name.slice(0,13)+'…':p.name;
-   s+=`<g class="pt tap" role="button" tabindex="0" data-part="${esc(p.id)}" aria-label="${esc(p.name)}, ${esc(G.MOOD[G.expression(p)])}"><g class="${a>=4?'shake':''}"><svg x="${(o.x-sz/2).toFixed(1)}" y="${(o.y-sz/2).toFixed(1)}" width="${sz.toFixed(1)}" height="${sz.toFixed(1)}" viewBox="0 0 100 100" class="live">${sprite(p,'',undefined).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g>${a>=3?`<g transform="translate(${(o.x+sz*.36).toFixed(1)} ${(o.y-sz*.42).toFixed(1)})"><g class="alert"><circle r="10" fill="${A.g('#ff5f7a')}" stroke="#c23b5e" stroke-width="1.5"/><text y="5" text-anchor="middle" class="bang">!</text></g></g>`:''}<rect x="${(o.x-nm.length*3.3-7).toFixed(1)}" y="${(o.y+sz/2-2).toFixed(1)}" width="${(nm.length*6.6+14).toFixed(1)}" height="17" rx="8.5" fill="${TAGC[typeOf(p)]}" fill-opacity=".95" stroke="#2a1f3d" stroke-opacity=".12"/><text x="${o.x.toFixed(1)}" y="${(o.y+sz/2+10.5).toFixed(1)}" text-anchor="middle" class="lbl">${esc(nm)}</text></g>`})}
+ const CHAT={Manager:['hmph','…','!?'],Firefighter:['!!','♪','zoom'],Exile:['♥','…','♥'],Unsure:['?','♪','…']};
+ for(const t of G.TYPES){const z=ZONES[t],ps=parts().filter(p=>typeOf(p)===t),n=ps.length;if(!n)continue;
+  const rows=n>3?2:1,per=Math.ceil(n/rows),cw=z.w/per,base=Math.min(rows===1?z.max:z.max*.78,cw*(rows===1?1.18:1.3));
+  const placed=ps.map((p,i)=>{const r=rows===2&&i>=per?0:rows-1,c=rows===2&&i>=per?i-per:i,inRow=rows===2?(r===rows-1?per:n-per):n,off=(z.w-inRow*cw)/2+(rows===2&&r===0?cw/2:0);return{p,x:z.x+off+c*cw+cw/2,yb:z.y+z.h-(rows===2&&r===0?base*.42:0),r}}).sort((a,b)=>a.r-b.r);
+  placed.forEach(({p,x,yb},i)=>{const a=G.activation(p),sz=base*G.scale(p),nm=p.name.length>14?p.name.slice(0,13)+'…':p.name,yt=yb-sz,amp=Math.max(6,Math.min(26,(cw-sz)/2+12)),dur=(8+((x*7)%6)).toFixed(1),del=((x*13+i*3.7)%9).toFixed(1),lw=nm.length*6.6+14;
+   const chat=CHAT[t][i%3],chatOk=a<4;
+   s+=`<g class="pt tap" role="button" tabindex="0" data-part="${esc(p.id)}" aria-label="${esc(p.name)}, ${esc(G.MOOD[G.expression(p)])}"><g class="${a>=4?'shake':'walk'}" style="--a:${amp.toFixed(0)}px;animation-duration:${dur}s;animation-delay:-${del}s"><ellipse cx="${x.toFixed(1)}" cy="${(yb-2).toFixed(1)}" rx="${(sz*.3).toFixed(1)}" ry="${(sz*.05).toFixed(1)}" fill="${A.shadowG()}"/><svg x="${(x-sz/2).toFixed(1)}" y="${yt.toFixed(1)}" width="${sz.toFixed(1)}" height="${sz.toFixed(1)}" viewBox="0 0 100 100" class="live">${sprite(p,'',undefined).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>${a>=3?`<g transform="translate(${(x+sz*.34).toFixed(1)} ${(yt+sz*.1).toFixed(1)})"><g class="alert"><circle r="11" fill="${A.g('#ff5f7a')}" stroke="#c23b5e" stroke-width="1.5"/><text y="5.5" text-anchor="middle" class="bang">!</text></g></g>`:chatOk?`<g transform="translate(${(x-sz*.32).toFixed(1)} ${(yt+sz*.12).toFixed(1)})"><g class="chat" style="animation-delay:-${((i*2.9+x)%10).toFixed(1)}s"><rect x="-17" y="-12" width="34" height="20" rx="10" fill="#fff" stroke="#2a1f3d" stroke-opacity=".15"/><path d="M4 7l4 6 1-7z" fill="#fff"/><text y="3" text-anchor="middle" class="chatt">${chat}</text></g></g>`:''}<rect x="${(x-lw/2).toFixed(1)}" y="${(yb+1).toFixed(1)}" width="${lw.toFixed(1)}" height="17" rx="8.5" fill="${TAGC[typeOf(p)]}" fill-opacity=".95" stroke="#2a1f3d" stroke-opacity=".12"/><text x="${x.toFixed(1)}" y="${(yb+13.5).toFixed(1)}" text-anchor="middle" class="lbl">${esc(nm)}</text></g></g>`})}
  return s+'</svg>'}
 function sign(x,y,t,s,c='#ffe680',deco='#ff8fc0'){const w=Math.max(t.length*8.2,s.length*6.2)+36,dc=A.shade(c,-.45);
  const leaf=(dx,r)=>`<path d="M${dx} 34c-6-1-8-5-8-8 4 0 8 2 8 8z" fill="${A.g('#3fe0a6')}" transform="rotate(${r} ${dx} 34)"/>`;
@@ -143,25 +147,37 @@ function quests(){const st=state(),t=ldate(),q=[['Check in with Self',st.selfche
  const gift=done===3?(opened?`<p class="giftdone">${A.icon('gift')} Today's gift: +${opened} sunbeams. A new one tomorrow!</p>`:`<button class="btn pink big giftbtn" id="giftOpen">${A.icon('gift')} Open today's gift!</button>`):`<p class="tiny">Finish all three to unlock today's mystery gift ${A.icon('gift','mini')}</p>`;
  return`<div class="panel quests"><div class="row between"><h3>Today's tending</h3><span class="chiptag">${done}/3</span></div><div class="qbar"><i style="width:${done/3*100}%"></i></div>${q.map(([n,d,g])=>`<button class="quest${d?' done':''}" ${g==='garden'?'data-tendnext="1"':`data-go="${g}"`}><span class="check">${d?A.icon('star'):''}</span>${n}<span class="qr">${d?'Done':'+'+({self:10,log:5,garden:'10+'}[g])+' '+A.icon('coin','mini')}</span></button>`).join('')}${St.readOnly?'':gift}</div>`}
 function vGarden(){
- const ps=parts(),act=ps.filter(p=>G.activation(p)>=3).sort((a,b)=>G.activation(b)-G.activation(a));
- let h='';
+ const ps=parts(),act=ps.filter(p=>G.activation(p)>=3).sort((a,b)=>G.activation(b)-G.activation(a)),gp=ui.gp||0;
+ let h=`<div class="gtabs"><svg viewBox="0 0 100 100" class="gmark" aria-hidden="true">${A.logo()}</svg><div class="pills" role="tablist">${['Garden','Today','Parts'].map((n,k)=>`<button role="tab" data-gp="${k}" aria-selected="${gp===k}">${n}${k===1&&!St.readOnly?questBadge():''}</button>`).join('')}</div><button class="iconbtn" data-go="map" aria-label="Map of your system">${A.icon('map','mini2')}</button></div>`;
+ h+=`<div class="swipe" id="swipe">`;
+ /* panel 1: the garden */
+ h+=`<section class="gp" aria-label="Garden">`;
  if(St.mode==='loading')h+=`<p class="banner">Opening your garden…</p>`;
  if(St.readOnly)h+=`<p class="banner">You're visiting this garden. Only its owner can tend it.</p>`;
- h+=`<div class="brandrow"><svg viewBox="0 0 100 100" class="lmark" aria-hidden="true">${A.logo()}</svg><div class="wm"><span class="t">The</span><span class="p">Parts <em>Garden</em></span></div></div><div class="stagewrap">${scene()}</div>`;
- if(ps.length&&!St.readOnly)h+=`<div class="row playrow"><button class="btn pink big" id="quickTend">${A.icon('heart')} Quick tend · 1 min</button><button class="btn ghost" data-go="map">${A.icon('map','mini2')} Map</button></div>`;
+ h+=`<div class="stagewrap">${scene()}</div>`;
+ if(!ps.length&&!St.readOnly)h+=`<div class="row playrow"><button class="btn pink big" data-go="add">Plant your first part</button></div>`;
+ else if(!St.readOnly)h+=`<div class="row playrow"><button class="btn pink big" id="quickTend">${A.icon('heart')} Quick tend · 1 min</button><button class="btn ghost" data-go="log" id="logBtn">+ Showed up</button></div><p class="swipehint">Swipe for today's tending ›</p>`;
+ h+=`</section>`;
+ /* panel 2: today */
+ h+=`<section class="gp" aria-label="Today">`;
  if(act.length&&!St.readOnly)h+=`<div class="panel callout"><div class="mini">${sprite(act[0])}</div><div><b>${esc(act[0].name)} is ${esc(G.MOOD[G.expression(act[0])].toLowerCase())}.</b><p class="small">“${esc(G.line(act[0]))}”</p><button class="btn pink small" data-tend="${esc(act[0].id)}">Tend to it</button></div></div>`;
- if(!ps.length&&!St.readOnly)h+=`<div class="panel center"><h3>Your garden is ready</h3><p>Every part has a good reason for being here. Plant the first one you've been noticing.</p><button class="btn pink" data-go="add">Plant a part</button></div>`;
- if(ps.length||St.readOnly){h+=quests();
-  h+=`<div class="row between" style="margin:18px 0 10px"><h3 class="light">Your parts</h3>${St.readOnly?'':'<button class="btn small" data-go="add">+ Plant a part</button>'}</div><div class="plist">${ps.map(p=>{const li=G.levelInfo(p);return`<button class="pcard" data-part="${esc(p.id)}">${sprite(p)}<span><b>${esc(p.name)}</b><span class="tag t-${typeOf(p)}">${G.TYPE_LABEL[typeOf(p)]}</span><span class="tiny">Lv ${li.l} ${esc(li.name)} · ${esc(G.MOOD[G.expression(p)])}</span></span></button>`}).join('')}</div>`}
+ h+=quests()+`</section>`;
+ /* panel 3: parts */
+ h+=`<section class="gp" aria-label="Your parts"><div class="row between" style="margin:12px 0 10px"><h3>Your parts</h3>${St.readOnly?'':'<button class="btn small" data-go="add">+ Plant a part</button>'}</div>`;
+ h+=ps.length?`<div class="plist">${ps.map(p=>{const li=G.levelInfo(p);return`<button class="pcard" data-part="${esc(p.id)}">${sprite(p)}<span><b>${esc(p.name)}</b><span class="tag t-${typeOf(p)}">${G.TYPE_LABEL[typeOf(p)]}</span><span class="tiny">Lv ${li.l} ${esc(li.name)} · ${esc(G.MOOD[G.expression(p)])}</span></span></button>`}).join('')}</div>`:`<p class="banner">No parts yet. Plant the first one you've been noticing.</p>`;
+ h+=`</section></div>`;
  return h}
-
+function questBadge(){const st=state(),t=ldate();const n=[st.selfchecks.some(s=>String(s.date).startsWith(t)),st.sightings.some(s=>String(s.at).startsWith(t)),st.moments.some(m=>String(m.at).startsWith(t))].filter(Boolean).length;const gift=n===3&&!meta().gifts?.[t];return n<3||gift?`<i class="pdot${gift?' gift':''}">${gift?'!':3-n}</i>`:''}
+function fitSwipe(){const sw=$('#swipe');if(!sw)return;const top=$('.top').offsetHeight,tabs=$('#tabs').hidden?0:$('#tabs').offsetHeight,gt=$('.gtabs')?.offsetHeight||0;sw.style.height=Math.max(320,innerHeight-top-tabs-gt-10)+'px';sw.scrollLeft=(ui.gp||0)*sw.clientWidth;
+ let tm=0;sw.onscroll=()=>{clearTimeout(tm);tm=setTimeout(()=>{const k=Math.round(sw.scrollLeft/sw.clientWidth);if(k!==ui.gp){ui.gp=k;document.querySelectorAll('.pills [data-gp]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.gp===k))}},90)}}
+addEventListener('resize',fitSwipe);
 /* ---------- plant ---------- */
 function vAdd(){const tab=ui.tab||'Manager';
  return`<button class="back" data-go="garden">‹ Garden</button><h2 class="light">Plant a part</h2>
  <div class="panel"><label class="f" for="ownname">Name it yourself<span>Whatever fits, like "The Checker" or "Prickles"</span></label><div class="row nowrap"><input type="text" id="ownname" value="${esc(ui.own||'')}"><button class="btn" id="ownGo">Next</button></div></div>
  <div class="panel"><h3>From the parts list</h3><div class="seg" role="group" aria-label="Kind of part">${['Manager','Firefighter','Exile'].map(t=>`<button data-tab="${t}" aria-pressed="${tab===t}" class="t-${t}">${t}s</button>`).join('')}</div>
  <p class="small">${{Manager:'Look ahead and plan, to keep bad things from happening.',Firefighter:'React fast once something is triggered, to make it stop.',Exile:'Tender, often young parts carrying hurt. Go gently.'}[tab]}</p>
- <div class="chips">${G.LIST[tab].map(n=>`<button class="chip" data-pick="${esc(n)}" data-ptype="${tab}">${esc(n)}</button>`).join('')}</div></div>`}
+ <div class="chips">${G.LIST[tab].map(n=>{const have=parts().find(p=>p.name.trim().toLowerCase()===n.toLowerCase());return have?`<button class="chip taken" data-part="${esc(have.id)}" aria-label="${esc(n)}, already planted. Open it">${A.icon('star','mini')}${esc(n)}</button>`:`<button class="chip" data-pick="${esc(n)}" data-ptype="${tab}">${esc(n)}</button>`}).join('')}</div><p class="tiny" style="margin-top:10px">${A.icon('star','mini')} Grayed out: already in your garden. Tap one to visit it.</p></div>`}
 function vBuild(){const d=ui.draft;if(!d)return vGarden();const editing=d.id&&part(d.id);
  const exs=d.type==='Manager'?['pout','grumpy','anxious','alarm','calm']:d.type==='Firefighter'?['calm','worried','angry','joy']:d.type==='Exile'?['sad','worried','calm','joy']:['calm','worried','joy','alarm'];const ex=exs[(ui.pv||0)%exs.length];
  const cr=(k,a,it)=>A.creature(k,d.color,a,'calm',{cls:'',item:it,delay:0});
@@ -366,7 +382,7 @@ function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML=''}
 function levelUp(l){sfx('fanfare');confetti(90);modal(`<svg viewBox="0 0 100 100" class="mart">${A.sun('joy',1)}</svg><h2>Self level ${l}!</h2><p>The sun in your garden just got a little brighter. Every visit, check-in and noticing counts.</p><button class="btn pink big" data-close="1">Yay!</button>`)}
 
 const VIEWS={garden:vGarden,add:vAdd,build:vBuild,part:vPart,encounter:vEncounter,journal:vJournal,learn:vLearn,lesson:vLesson,shop:vShop,log:vLog,map:vMap,self:vSelf,prep:vPrep,settings:vSettings,intro:vIntro};
-let lastPhase='';function render(){hud();tabs();const ph=ui.view==='encounter'?ui.enc?.phase:'';if(ph&&ph!==lastPhase)scrollTo({top:0});lastPhase=ph;$('#main').innerHTML=(VIEWS[ui.view]||vGarden)();const r=$('#prepRaw');if(r)r.textContent=prepText();if(ui.view==='encounter'&&ui.enc?.phase==='breathe')runBreath()}
+let lastPhase='';function render(){hud();tabs();document.body.classList.toggle('gview',ui.view==='garden');const ph=ui.view==='encounter'?ui.enc?.phase:'';if(ph&&ph!==lastPhase)scrollTo({top:0});lastPhase=ph;$('#main').innerHTML=(VIEWS[ui.view]||vGarden)();const r=$('#prepRaw');if(r)r.textContent=prepText();if(ui.view==='garden')fitSwipe();if(ui.view==='encounter'&&ui.enc?.phase==='breathe')runBreath()}
 function softRender(){const a=document.activeElement;if(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){dirty=true;hud();return}if(ui.view==='encounter'&&ui.enc?.phase==='breathe'){hud();return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(dirty&&!(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){dirty=false;render()}},60));
 let brT=[];function runBreath(){brT.forEach(clearTimeout);brT=[];const seq=['Breathe in…','Breathe out…','Breathe in…','Breathe out…'];seq.forEach((t,i)=>brT.push(setTimeout(()=>{const el=$('#brText');if(el)el.textContent=t},i*4000)));brT.push(setTimeout(()=>{const d=$('#brDone'),t=$('#brText');if(d)d.hidden=false;if(t)t.textContent='Gently ask it to give you some room.'},16000))}
@@ -397,6 +413,7 @@ document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button,[data-go],[data-part],label[for=imp],#giftTap');if(!b)return;const d=b.dataset,e=ui.enc;
  if(d.go){go(d.go,d.go==='log'?{forPart:''}:{});if(d.go==='log')ui.sd=null;return}
 
+ if(d.gp!==undefined){const sw=$('#swipe'),k=+d.gp;ui.gp=k;document.querySelectorAll('.pills [data-gp]').forEach(x=>x.setAttribute('aria-selected',+x.dataset.gp===k));sw?.scrollTo({left:k*sw.clientWidth,behavior:'smooth'});return}
  if(d.close){closeModal();return}
  if(b.id==='quickTend'){const ps=parts().filter(p=>!p.free);const top=ps.sort((x,y)=>G.activation(y)-G.activation(x))[0];const pk=top&&G.activation(top)>0?top:rnd(ps.length?ps:parts());if(pk)startTend(pk.id);return}
  if(d.lesson){go('lesson',{lid:d.lesson,page:'read'});return}
