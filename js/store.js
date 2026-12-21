@@ -2,7 +2,7 @@
    Inside Claude (as an artifact) it saves to the artifact's private database.
    Anywhere else (GitHub Pages, installed on a phone) it saves on the device. */
 (function(){
-const COLS=['parts','sightings','selfchecks','questions','moments'];
+const COLS=['parts','sightings','selfchecks','questions','moments','meta'];
 const KEY='parts-garden:v1';
 const S={mode:'loading',data:{},listeners:[],db:null,readOnly:false,sample:null};
 COLS.forEach(c=>S.data[c]=new Map());

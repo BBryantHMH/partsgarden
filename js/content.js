@@ -1,0 +1,64 @@
+/* The Parts Garden: lessons, shop and rewards.
+   Lessons are short, collectible cards that teach Internal Family Systems as you play. */
+(function(){
+/* unlock(st, info) -> true when the card can be opened. info has selfLv, maxPartLv, sightings, visits, unblended, selfchecks, types */
+const LESSONS=[
+ {id:'self',title:'You are not your parts',tag:'The basics',unlock:()=>true,hint:'Open to start',
+  body:['IFS (Internal Family Systems) says the mind is naturally made of many parts, like a family living inside you. Having parts is normal. It doesn\'t mean anything is wrong with you.','Underneath all of them is Self: the calm, curious, compassionate you. In this garden, Self is the sun. Self isn\'t a part, and it can\'t be damaged. Sometimes it\'s just hidden behind parts that are working hard.'],
+  quiz:{q:'In IFS, what is Self?',a:['The calm, curious core of you that isn\'t a part','The part of you that is in charge of rules','A part you need to get rid of'],c:0}},
+ {id:'managers',title:'Managers',tag:'Protectors',unlock:()=>true,hint:'Open anytime',
+  body:['Managers are protectors that work ahead of time. They plan, check, criticize, people-please and keep things under control so that painful feelings never get stirred up.','They are often the parts that run your day. They mean well, and they\'re usually tired. That\'s why yours look a little grumpy and anxious.'],
+  quiz:{q:'When do managers usually do their job?',a:['After something painful has already happened','Before anything goes wrong, to prevent it','Only while you sleep'],c:1}},
+ {id:'firefighters',title:'Firefighters',tag:'Protectors',unlock:(st,i)=>i.types.Firefighter||i.selfLv>=2,hint:'Plant a firefighter or reach Self Lv 2',
+  body:['Firefighters are protectors too, but they react after a painful feeling has been triggered. Their job is to put out the emotional fire, fast.','They might binge, scroll, snap, numb out or rush into something else. They don\'t think about consequences, because in the moment the fire feels like an emergency. Their intent is still to protect you.'],
+  quiz:{q:'What is a firefighter trying to do?',a:['Plan your week','Make a painful feeling stop, right now','Punish you'],c:1}},
+ {id:'exiles',title:'Exiles',tag:'Tender parts',unlock:(st,i)=>i.types.Exile||i.selfLv>=2,hint:'Plant an exile or reach Self Lv 2',
+  body:['Exiles are often young parts that got hurt and took on painful beliefs, like "I\'m not enough" or "I\'m alone." Those beliefs are called burdens.','The protectors keep exiles tucked away so their pain doesn\'t overwhelm you. In your garden, exiles live in the greenhouse and carry a little pack. That pack is their burden.'],
+  quiz:{q:'In IFS, a "burden" is…',a:['A chore a manager assigns','A painful belief or feeling a part took on from hard experiences','A firefighter\'s favorite habit'],c:1}},
+ {id:'intent',title:'Every part means well',tag:'Core idea',unlock:(st,i)=>i.visits>=1,hint:'Finish your first visit',
+  body:['A key IFS idea: there are no bad parts. Even the ones that cause trouble are trying to help, usually in the only way they learned.','When you get curious about what a part is trying to do for you, it often relaxes. Fighting a part usually makes it dig in harder.'],
+  quiz:{q:'What tends to help a part relax?',a:['Ignoring it until it goes away','Arguing with it','Getting curious about what it\'s trying to do for you'],c:2}},
+ {id:'blending',title:'Blending',tag:'Core idea',unlock:(st,i)=>i.visits>=1,hint:'Finish your first visit',
+  body:['When a part takes over so much that its feelings feel like yours, IFS calls that blending. "I\'m so annoyed" might really be "a part of me is annoyed."','That\'s why every visit starts by asking how you feel toward the part. If the answer is something like annoyed or scared, another part has blended with you.'],
+  quiz:{q:'If you feel annoyed toward a part, that likely means…',a:['Another part has blended with you','You are fully in Self','The part is bad'],c:0}},
+ {id:'unblending',title:'Unblending',tag:'Skill',unlock:(st,i)=>i.unblended||i.selfLv>=3,hint:'Ask a blended part to step back once',
+  body:['Unblending means kindly asking a part to give you a little room so Self can be present. You aren\'t sending it away, just asking it to step back for a moment.','A breath, some space, or simply noticing "a part of me feels this" often helps. If it won\'t step back, that part might need attention first.'],
+  quiz:{q:'Unblending is about…',a:['Getting rid of a part forever','Asking a part for a little space so Self can be present','Pretending you don\'t feel anything'],c:1}},
+ {id:'eightc',title:'The 8 Cs of Self',tag:'Self',unlock:(st,i)=>i.selfchecks>=1,hint:'Do one Self check-in',
+  body:['You can tell Self is present by eight qualities: calm, curiosity, compassion, confidence, courage, creativity, clarity and connectedness.','You don\'t have to feel all eight at once. Even a little curiosity is enough to start. The flower on your Self page grows as you notice them.'],
+  quiz:{q:'Which of these is one of the 8 Cs?',a:['Control','Curiosity','Criticism'],c:1}},
+ {id:'trailheads',title:'Trailheads',tag:'Skill',unlock:(st,i)=>i.sightings>=3,hint:'Log 3 sightings',
+  body:['A trailhead is any feeling, thought, body sensation or urge that leads you to a part. A tight chest at 5pm might be the trailhead to your Checker.','Every sighting you log is a trailhead. Over time, the journal shows which trails you walk most often.'],
+  quiz:{q:'A trailhead is…',a:['A sensation or feeling that leads you to a part','A type of exile','The end of therapy'],c:0}},
+ {id:'polar',title:'Polarizations',tag:'Protectors',unlock:(st,i)=>i.selfLv>=3,hint:'Reach Self Lv 3',
+  body:['Sometimes two protectors pull in opposite directions, like a manager that says "work harder" and a firefighter that says "check out." IFS calls that a polarization.','Each one escalates because it\'s afraid of what the other will do. Self can listen to both sides without picking one, which helps both of them soften.'],
+  quiz:{q:'In a polarization, what helps most?',a:['Picking the winner','Self listening to both parts','Ignoring both'],c:1}},
+ {id:'witness',title:'Witnessing',tag:'Deeper work',unlock:(st,i)=>i.maxPartLv>=3,hint:'Help any part reach Trusting (Lv 3)',
+  body:['When protectors trust Self enough, they may allow you to visit the exile they guard. Witnessing means letting that young part show you what happened, at its own pace, until it feels fully understood.','This is tender work. It usually happens with a therapist, who helps keep Self present.'],
+  quiz:{q:'Witnessing usually happens…',a:['Right away, on the first visit','After protectors give permission, often with a therapist','Never'],c:1}},
+ {id:'unburden',title:'Unburdening',tag:'Deeper work',unlock:(st,i)=>i.maxPartLv>=4,hint:'Help any part reach Ally (Lv 4)',
+  body:['Once an exile has been witnessed, it can let go of its burden, often by releasing it to something like light, water, wind, earth or fire.','Afterward, the exile can return to its natural qualities, like playfulness and creativity. Its protectors often get to choose new, lighter roles too.'],
+  quiz:{q:'After unburdening, protectors often…',a:['Disappear','Choose new, lighter roles','Become exiles'],c:1}}];
+
+/* Garden decorations, bought with sunbeams. Drawn in app.js at fixed spots in the scene. */
+const DECOR=[
+ {id:'lights',name:'Twinkle lights',cost:40,desc:'Strung along the garden gate'},
+ {id:'mushrooms',name:'Fairy ring',cost:50,desc:'A circle of tiny toadstools'},
+ {id:'ducks',name:'Pond ducks',cost:70,desc:'Two ducks paddling at the well'},
+ {id:'bench',name:'Garden bench',cost:60,desc:'A cozy spot in the meadow'},
+ {id:'birdhouse',name:'Birdhouse',cost:80,desc:'Someone lives here'},
+ {id:'kite',name:'Kite',cost:100,desc:'Flying over the hills'},
+ {id:'fountain',name:'Fountain',cost:120,desc:'Bubbling by the greenhouse'},
+ {id:'rainbow',name:'Rainbow',cost:200,desc:'Arcs across the sky'},
+ {id:'balloon',name:'Hot air balloon',cost:260,desc:'Drifts past now and then'}];
+/* Special accessories, also bought with sunbeams */
+const PREMIUM=[{id:'goldcrown',name:'Golden crown',cost:150,slot:'head'},{id:'sunnies',name:'Star sunnies',cost:100,slot:'head'},{id:'bouquet',name:'Bouquet',cost:80,slot:'item'}];
+
+/* Sunbeams are earned from everything you do, and only spending is stored. */
+const EARN={sighting:5,selfcheck:10,lesson:15,quiz:10};
+function earned(st,meta){return st.moments.reduce((a,m)=>a+(+m.xp||0)+(+m.bonus||0),0)+st.sightings.length*EARN.sighting+st.selfchecks.length*EARN.selfcheck+Object.keys(meta.lessons||{}).length*EARN.lesson+Object.values(meta.lessons||{}).filter(v=>v==='correct').length*EARN.quiz+Object.values(meta.gifts||{}).reduce((a,b)=>a+(+b||0),0)}
+function balance(st,meta){return Math.max(0,earned(st,meta)-(+meta.spent||0))}
+function giftRoll(){const r=Math.random();return r<.08?100:r<.3?50:r<.65?30:20}
+
+window.PGContent={LESSONS,DECOR,PREMIUM,EARN,earned,balance,giftRoll};
+})();
