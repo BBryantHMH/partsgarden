@@ -31,7 +31,7 @@ const parts=()=>St.all('parts').sort((a,b)=>String(a.created||'').localeCompare(
 const part=id=>St.get('parts',id);
 const state=()=>({parts:St.all('parts'),sightings:St.all('sightings'),selfchecks:St.all('selfchecks'),moments:St.all('moments'),questions:St.all('questions')});
 const fxOf=p=>{const a=G.activation(p);return p.free?'':p.type==='Exile'&&a>=3?'rain':p.type==='Firefighter'&&a>=2?'embers':''};
-const sprite=(p,cls='cr',ex)=>A.creature(p.creature,p.color,p.acc,ex||G.expression(p),{cls,free:p.free,item:p.item,type:p.type,fx:fxOf(p),burden:p.type==='Exile'&&!p.free});
+const sprite=(p,cls='cr',ex)=>A.creature(p.creature,p.color,p.acc,ex||G.expression(p),{cls,free:p.free,item:p.item,type:p.type,fx:fxOf(p),burden:p.type==='Exile'&&!p.free,lv:cls==='av'?0:G.level(p)});
 const meta=()=>Object.assign({id:'player',spent:0,owned:[],lessons:{},gifts:{}},St.get('meta','player')||{});
 const saveMeta=f=>St.put('meta',Object.assign(meta(),f,{updated:new Date().toISOString()}));
 const owns=id=>meta().owned.includes(id);
@@ -52,10 +52,10 @@ function go(view,extra={}){const gp=ui.gp;ui=Object.assign({view},extra);if(view
 const TABS=[['garden','Garden'],['journal','Journal'],['learn','Learn'],['shop','Shop'],['self','Self']];
 function hud(){const st=state(),sl=G.selfLevel(G.selfXP(st)),sk=G.streak(st,ldate());
  $('#hud').innerHTML=`<button class="hudself" data-go="self" aria-label="Self level ${sl.l}"><svg viewBox="0 0 100 100" class="hsun">${A.sun('joy',G.selfGlow(st))}</svg><span><b>Self Lv ${sl.l}</b><i class="bar"><i style="width:${sl.pct}%"></i></i></span></button><span class="streak" title="Days tending in a row">${A.icon('sprout')}<b>${sk}</b></span><button class="coins" id="coins" data-go="shop" aria-label="${coins()} sunbeams. Open the shop">${A.icon('coin')}<b>${coins()}</b></button><button class="iconbtn" data-go="settings" aria-label="Settings and backup">${A.icon('gear')}</button>`}
-function tabs(){const top={part:'garden',add:'garden',build:'garden',encounter:'garden',log:'journal',settings:'garden',intro:'garden',map:'garden',prep:'journal',lesson:'learn'}[ui.view]||ui.view;
+function tabs(){const top={sos:'garden',part:'garden',add:'garden',build:'garden',encounter:'garden',log:'journal',settings:'garden',intro:'garden',map:'garden',prep:'journal',lesson:'learn'}[ui.view]||ui.view;
  $('#tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-go="${k}" ${top===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${A.icon(k).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><span>${n}</span></button>`).join('');
  $('#tabs').hidden=ui.view==='encounter';
- $('#fab').hidden=St.readOnly||['log','build','encounter','add','intro','settings','garden'].includes(ui.view)}
+ $('#fab').hidden=St.readOnly||['log','build','encounter','add','intro','settings','garden','sos'].includes(ui.view)}
 
 /* ---------- garden ---------- */
 const ZONES={Manager:{x:8,y:266,w:190,h:92,t:'Mushroom gate',s:'Managers',lx:72,ly:224,c:'#cdbbff',d:'#ffffff',max:124},Firefighter:{x:202,y:266,w:190,h:92,t:'The well',s:'Firefighters',lx:262,ly:224,c:'#ffb8a8',d:'#ffd34d',max:124},Unsure:{x:14,y:392,w:236,h:60,t:'Mossy clearing',s:'Not sure yet',lx:326,ly:416,c:'#a8f0d0',d:'#a98bff',max:84},Exile:{x:96,y:492,w:208,h:84,t:'Hollow tree',s:'Exiles',lx:200,ly:452,c:'#ffc4e2',d:'#7fd6ff',max:104}};
@@ -154,7 +154,7 @@ function vGarden(){
  h+=`<section class="gp" aria-label="Garden">`;
  if(St.mode==='loading')h+=`<p class="banner">Opening your garden…</p>`;
  if(St.readOnly)h+=`<p class="banner">You're visiting this garden. Only its owner can tend it.</p>`;
- h+=`<div class="stagewrap">${scene()}</div>`;
+ h+=`<div class="stagewrap">${St.readOnly||!ps.length?"":`<button class="sosbtn" data-go="sos">${A.icon("space","mini")} I'm flooded</button>`}${scene()}</div>`;
  if(!ps.length&&!St.readOnly)h+=`<div class="row playrow"><button class="btn pink big" data-go="add">Plant your first part</button></div>`;
  else if(!St.readOnly)h+=`<div class="row playrow"><button class="btn pink big" id="quickTend">${A.icon('heart')} Quick tend · 1 min</button><button class="btn ghost" data-go="log" id="logBtn">+ Showed up</button></div><p class="swipehint">Swipe for today's tending ›</p>`;
  h+=`</section>`;
@@ -190,6 +190,27 @@ function vBuild(){const d=ui.draft;if(!d)return vGarden();const editing=d.id&&pa
  <label class="f">On its head <span>Swipe for more</span></label><div class="strip">${HEADS.map(([k,n])=>PREM.has(k)&&!owns(k)?`<button class="opt lockd" data-go="shop">${cr(d.creature,k,d.item)}<span>${A.icon('lock','mini')} Shop</span></button>`:`<button class="opt" data-ba="${k}" aria-pressed="${(d.acc||'none')===k}">${cr(d.creature,k,d.item)}<span>${n}</span></button>`).join('')}</div>
  <label class="f">In its paws <span>Swipe for more</span></label><div class="strip">${ITEMS.map(([k,n])=>PREM.has(k)&&!owns(k)?`<button class="opt lockd" data-go="shop">${cr(d.creature,d.acc,k)}<span>${A.icon('lock','mini')} Shop</span></button>`:`<button class="opt" data-bi="${k}" aria-pressed="${(d.item||'none')===k}">${cr(d.creature,d.acc,k)}<span>${n}</span></button>`).join('')}</div></div>
  <button class="btn pink big" id="plant">${editing?'Save its look':'Plant it in the garden'}</button>`}
+/* ---------- body map ---------- */
+const BODY=[['head','Head'],['jaw','Face & jaw'],['throat','Throat'],['shoulders','Shoulders'],['chest','Chest'],['belly','Belly'],['arms','Arms'],['hands','Hands'],['legs','Legs']];
+const BODY_NAME=Object.fromEntries([...BODY,['whole','Whole body']]);
+function bodyMap(sel=[],heat=null){const on=k=>sel.includes(k)||sel.includes('whole');const mx=heat?Math.max(1,...Object.values(heat)):1;
+ const fill=k=>heat?(heat[k]?`fill="#ff4fa3" fill-opacity="${(.18+.82*heat[k]/mx).toFixed(2)}"`:'fill="#fff"'):on(k)?'fill="url(#bmOn)"':'fill="#fff"';
+ const R=(k,shape)=>`<g class="bm${on(k)&&!heat?' on':''}" ${heat?'':`data-bm="${k}" role="button" tabindex="0" aria-pressed="${on(k)}" aria-label="${BODY_NAME[k]}"`}>${shape.replace(/FILL/g,fill(k))}</g>`;
+ return`<svg viewBox="0 0 160 222" class="bodymap" role="img" aria-label="Body map"><defs><radialGradient id="bmOn" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ffc2df"/><stop offset="1" stop-color="#ff5fa8"/></radialGradient></defs>
+ <ellipse cx="80" cy="214" rx="44" ry="5" fill="#2a1f3d" opacity=".08"/>
+ ${R('legs','<rect x="58" y="150" width="20" height="58" rx="10" FILL stroke="#c9b8ff" stroke-width="2.4"/><rect x="82" y="150" width="20" height="58" rx="10" FILL stroke="#c9b8ff" stroke-width="2.4"/>')}
+ ${R('arms','<rect x="30" y="88" width="16" height="56" rx="8" transform="rotate(12 38 116)" FILL stroke="#c9b8ff" stroke-width="2.4"/><rect x="114" y="88" width="16" height="56" rx="8" transform="rotate(-12 122 116)" FILL stroke="#c9b8ff" stroke-width="2.4"/>')}
+ ${R('hands','<circle cx="32" cy="150" r="9" FILL stroke="#c9b8ff" stroke-width="2.4"/><circle cx="128" cy="150" r="9" FILL stroke="#c9b8ff" stroke-width="2.4"/>')}
+ ${R('shoulders','<ellipse cx="50" cy="88" rx="16" ry="10" FILL stroke="#c9b8ff" stroke-width="2.4"/><ellipse cx="110" cy="88" rx="16" ry="10" FILL stroke="#c9b8ff" stroke-width="2.4"/>')}
+ ${R('belly','<rect x="56" y="118" width="48" height="38" rx="17" FILL stroke="#c9b8ff" stroke-width="2.4"/>')}
+ ${R('chest','<rect x="54" y="82" width="52" height="38" rx="16" FILL stroke="#c9b8ff" stroke-width="2.4"/>')}
+ ${R('throat','<rect x="70" y="64" width="20" height="16" rx="7" FILL stroke="#c9b8ff" stroke-width="2.4"/>')}
+ ${R('head','<circle cx="80" cy="38" r="28" FILL stroke="#c9b8ff" stroke-width="2.4"/>')}
+ ${R('jaw','<ellipse cx="80" cy="49" rx="19" ry="12" FILL stroke="#c9b8ff" stroke-width="2" stroke-dasharray="3 3"/>')}
+ <g pointer-events="none"><path d="M70 36q3-3 6 0M84 36q3-3 6 0" stroke="#2a1f3d" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="44" rx="3.6" ry="2.2" fill="#ff6f9c" opacity=".45"/><ellipse cx="94" cy="44" rx="3.6" ry="2.2" fill="#ff6f9c" opacity=".45"/><path d="M77 48q3 2.4 6 0" stroke="#2a1f3d" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg>`}
+function bodyPicker(sel,key){return`<div class="bmwrap">${bodyMap(sel)}<div class="chips bmchips">${[...BODY,['whole','Whole body']].map(([k,n])=>`<button class="chip" data-bm="${k}" data-bmk="${key}" aria-pressed="${sel.includes(k)}">${n}</button>`).join('')}</div></div>`}
+function bodyHeat(list){const h={};list.forEach(s=>(s.body||[]).forEach(k=>{if(k==='whole')BODY.forEach(([b])=>h[b]=(h[b]||0)+1);else h[k]=(h[k]||0)+1}));return h}
+
 /* ---------- part page ---------- */
 function hearts(l){return`<span class="hearts" aria-label="Trust level ${l} of 5">${[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24" class="${i<=l?'':'off'}">${A.icon('heart').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`).join('')}</span>`}
 function pips(a){return`<span class="pips" aria-label="Activation ${a} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=a?'on':''}"></i>`).join('')}</span>`}
@@ -208,11 +229,12 @@ function vPart(){
  h+=`<details class="panel" ${ui.openProfile?'open':''} id="prof"><summary><h3>Its profile</h3></summary>${fieldsFor(p).filter(f=>f[0]!=='newRole'||p.newRole||p.type!=='Exile').map(([k,n,hint])=>`<label class="f" for="f-${k}">${n}${hint?`<span>${esc(hint)}</span>`:''}</label><textarea id="f-${k}" data-field="${k}" ${St.readOnly?'readonly':''}>${esc(p[k]||'')}</textarea>`).join('')}</details>`;
  if(p.type==='Exile')h+=`<div class="panel"><h3>Protected by</h3>${prot.length?`<div class="chips">${prot.map(x=>`<button class="chip" data-part="${esc(x.id)}">${sprite(x,'av')}${esc(x.name)}</button>`).join('')}</div>`:'<p class="small">No protectors linked yet. A protector can tell you who it guards once it trusts you (Lv 3).</p>'}</div>`;
  else h+=`<div class="panel"><h3>Who it protects</h3>${ex.length?`<div class="chips">${ex.map(x=>`<button class="chip" data-guard="${esc(x.id)}" aria-pressed="${(p.guards||[]).includes(x.id)}" ${St.readOnly?'disabled':''}>${sprite(x,'av')}${esc(x.name)}</button>`).join('')}</div>`:'<p class="small">No exiles planted yet.</p>'}</div>`;
+ {const sl=St.all('sightings').filter(x=>x.partId===p.id&&(x.body||[]).length),heat=bodyHeat(sl);h+=`<div class="panel"><h3>Where it lives in your body</h3>${sl.length?`<div class="bmwrap heat">${bodyMap([],heat)}<div><p class="small">From ${sl.length} sighting${sl.length===1?'':'s'}. Darker means more often.</p>${Object.entries(heat).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>`<span class="tag t-Exile">${BODY_NAME[k]} · ${n}</span>`).join(' ')}</div></div>`:'<p class="small">When you log a sighting, tap where you feel it. A map of where this part lives will grow here.</p>'}</div>`}
  h+=`<div class="panel"><h3>History</h3>${hist.length?hist.slice(0,10).map(entry).join(''):'<p class="small">Nothing yet.</p>'}</div>`;
  if(!St.readOnly)h+=`<p class="center"><button class="btn ghost small" id="delPart">${ui.confirm==='part'?'Tap again to remove '+esc(p.name):'Remove this part'}</button></p>`;
  return h}
 function entry(e){const p=part(e.partId),pr=p||{creature:'wisp',color:'#c9b8e8',acc:'none'};
- if(e._s||e.situation!==undefined&&!e.actions){return`<div class="entry">${A.creature(pr.creature,pr.color,pr.acc,'worried',{cls:'cr',item:pr.item})}<div><p><b>${esc(label(p))}</b> showed up <span class="tiny">${esc(fshort(e.at))} ${esc(ftime(e.at))}</span></p>${e.situation?`<p>${esc(e.situation)}</p>`:''}${e.noticed?`<p class="small">${esc(e.noticed)}</p>`:''}<p class="tiny">${e.lead?esc(LEADS.find(l=>l[0]===e.lead)?.[1]||e.lead)+' · ':''}${e.intensity?'Intensity '+esc(e.intensity)+'/5':''}</p></div>${St.readOnly?'':`<button class="x" data-delsight="${esc(e.id)}" aria-label="Delete">${ui.confirm===e.id?'Delete?':'✕'}</button>`}</div>`}
+ if(e._s||e.situation!==undefined&&!e.actions){return`<div class="entry">${A.creature(pr.creature,pr.color,pr.acc,'worried',{cls:'cr',item:pr.item})}<div><p><b>${esc(label(p))}</b> showed up <span class="tiny">${esc(fshort(e.at))} ${esc(ftime(e.at))}</span></p>${e.situation?`<p>${esc(e.situation)}</p>`:''}${e.noticed?`<p class="small">${esc(e.noticed)}</p>`:''}${(e.body||[]).length?`<p class="tiny">Felt in: ${esc(e.body.map(k=>BODY_NAME[k]||k).join(', '))}</p>`:''}<p class="tiny">${e.lead?esc(LEADS.find(l=>l[0]===e.lead)?.[1]||e.lead)+' · ':''}${e.intensity?'Intensity '+esc(e.intensity)+'/5':''}</p></div>${St.readOnly?'':`<button class="x" data-delsight="${esc(e.id)}" aria-label="Delete">${ui.confirm===e.id?'Delete?':'✕'}</button>`}</div>`}
  const acts=(e.actions||[]).map(k=>G.ACTIONS[k]?.name).filter(Boolean);
  return`<div class="entry moment">${A.creature(pr.creature,pr.color,pr.acc,e.endAct===0?'calm':'neutral',{cls:'cr',free:pr.free,item:pr.item})}<div><p><b>Tended ${esc(label(p))}</b> <span class="tiny">${esc(fshort(e.at))} ${esc(ftime(e.at))}</span></p><p class="small">${acts.length?esc(acts.join(' · ')):'Checked in'}</p><p class="tiny">Activation ${esc(e.startAct)} → ${esc(e.endAct)} · +${esc(e.xp)} trust${e.unblended?' · unblended first':''}</p>${Object.entries(e.answers||{}).map(([q,a])=>`<p class="small"><i>${esc(q)}</i> ${esc(a)}</p>`).join('')}</div></div>`}
 
@@ -261,6 +283,24 @@ async function finishVisit(){const e=ui.enc,p=part(e.partId),lvB=selfLvNow(),end
  e.phase='end';render();scrollTo({top:0});
  requestAnimationFrame(()=>{const r=$('.sumrow .gold')?.getBoundingClientRect();reward(r,e.xp+bonus,lvB);if(end===0&&e.startAct>0)confetti(70)})}
 
+/* ---------- "I'm flooded": a one-minute unblend ---------- */
+function vSos(){const o=ui.sos||(ui.sos={step:0,partId:'',body:[],int:4});const p=o.partId&&part(o.partId);
+ const steps=5,dots=`<div class="steps sosdots">${Array.from({length:steps},(_,k)=>`<i class="${k<=o.step?'on':''}"></i>`).join('')}</div>`;
+ let h=`<button class="back" data-go="garden">‹ Garden</button>${dots}`;
+ if(o.step===0)h+=`<div class="panel center sos"><h2>Let's slow down together</h2><p>Something big is here. That's okay. You don't have to fix anything right now.</p><div class="breath big2" aria-hidden="true"></div><p class="brtxt" id="sosBr">Breathe in…</p><button class="btn mint big" data-sos="next">I'm a little steadier</button></div>`;
+ else if(o.step===1)h+=`<div class="panel sos"><h2>Who's here?</h2><p>Which part feels loudest right now? Just a guess is fine.</p><div class="chips">${parts().filter(x=>!x.free).map(x=>`<button class="chip" data-sosp="${esc(x.id)}" aria-pressed="${o.partId===x.id}">${sprite(x,'av')}${esc(x.name)}</button>`).join('')}<button class="chip" data-sosp="" aria-pressed="${!o.partId}">Not sure who</button></div><button class="btn big" data-sos="next">Next</button></div>`;
+ else if(o.step===2)h+=`<div class="panel sos"><h2>Where do you feel it?</h2><p>Notice it in your body. Tap where it lives right now.</p>${bodyPicker(o.body,'sos')}<label class="f">How big is it?</label><div class="dots">${[1,2,3,4,5].map(n=>`<button data-sosi="${n}" aria-pressed="${o.int===n}" aria-label="Size ${n}">${n}</button>`).join('')}</div><button class="btn big" data-sos="next">Next</button></div>`;
+ else if(o.step===3)h+=`<div class="panel center sos"><h2>Talk to it</h2>${p?`<div class="sosspr">${sprite(p,'cr','worried')}</div>`:''}<div class="say"><p>Say to it, inside:</p><b>“I see you. You're working so hard. Could you give me a little room, just for now?”</b></div><p class="small">Then wait a few breaths and notice what happens.</p><button class="btn mint big" data-sos="soft">It softened a little</button><button class="btn ghost big" data-sos="notyet">Not yet</button></div>`;
+ else{const ok=o.soft;h+=`<div class="panel center sos"><h2>${ok?'Nice unblending':'That\'s okay'}</h2>${p?`<div class="sosspr">${sprite(p,'cr',ok?'calm':'worried')}</div>`:''}<p>${ok?`You noticed a part, found it in your body and asked it for room. That's the whole skill.`:`${p?esc(p.name):'This part'} is still protecting you, and it doesn't trust that it can step back yet. Noticing it is already a big deal.`}</p><p class="small">${p?'It\'s in your journal now. When you have a few minutes, a visit can help it feel heard.':'It\'s in your journal now. You can figure out who it was later.'}</p>${p?`<button class="btn pink big" data-tend="${esc(p.id)}">Visit ${esc(p.name)} now</button>`:''}<button class="btn ghost big" data-go="garden">Back to the garden</button></div>`}
+ return h}
+let sosT=[];function runSosBreath(){sosT.forEach(clearTimeout);sosT=[];['Breathe in…','Breathe out…'].concat(['Breathe in…','Breathe out…','Breathe in…','Breathe out…']).forEach((t,i)=>sosT.push(setTimeout(()=>{const el=$('#sosBr');if(el)el.textContent=t},i*4000)));sosT.push(setTimeout(()=>{const el=$('#sosBr');if(el)el.textContent='Good. Notice your feet on the ground.'},24000))}
+async function finishSos(soft){const o=ui.sos,p=o.partId&&part(o.partId),lvB=selfLvNow();o.soft=soft;o.step=4;
+ await St.put('sightings',{id:uid(),created:isoNow(),partId:o.partId||'',at:ldt(),situation:'A flooded moment',noticed:soft?'Asked it for room, and it softened a little':'Asked it for room. Not yet.',lead:'Blended',intensity:o.int,body:o.body,sos:true});
+ let amt=C.EARN.sighting;
+ if(p){const a=Math.max(G.activation(p),o.int);await savePart(p,{activation:soft?Math.max(0,a-1):a,activatedAt:isoNow(),trust:G.trust(p)+(soft?8:3)});
+  if(soft){await St.put('moments',{id:uid(),at:ldt(),partId:p.id,kind:'sos',feel:[],actions:['space'],startAct:a,endAct:Math.max(0,a-1),xp:8,bonus:5,unblended:true,answers:{}});amt+=13}}
+ render();requestAnimationFrame(()=>{reward($('.sos h2')?.getBoundingClientRect(),amt,lvB);if(soft){confetti(60);sfx('chime')}})}
+
 /* ---------- journal ---------- */
 function vJournal(){
  const f=ui.filter||'';const items=[...St.all('sightings').map(s=>({...s,_t:s.at,_s:1})),...St.all('moments').map(m=>({...m,_t:m.at}))].filter(x=>!f||x.partId===f).sort((a,b)=>String(b._t).localeCompare(a._t));
@@ -271,12 +311,13 @@ function vJournal(){
  let day='';for(const it of items){const d=String(it._t).slice(0,10);if(d!==day){day=d;h+=`<p class="day">${esc(fday(it._t))}</p>`}h+=entry(it)}
  return h}
 function vLog(){
- const d=ui.sd||(ui.sd={partId:ui.forPart||'',at:ldt(),situation:'',noticed:'',lead:'',intensity:3});
+ const d=ui.sd||(ui.sd={partId:ui.forPart||'',at:ldt(),situation:'',noticed:'',lead:'',intensity:3,body:[]});
  return`<button class="back" data-go="journal">‹ Journal</button><h2 class="light">A part showed up</h2><div class="panel">
  <label class="f">Which part?</label><div class="chips">${parts().map(p=>`<button class="chip" data-sp="${esc(p.id)}" aria-pressed="${d.partId===p.id}">${sprite(p,'av')}${esc(p.name)}</button>`).join('')}<button class="chip" data-sp="" aria-pressed="${!d.partId}">Not sure which</button></div>
  <label class="f" for="s-at">When</label><input type="datetime-local" id="s-at" data-sd="at" value="${esc(d.at)}">
  <label class="f" for="s-sit">What was happening?</label><textarea id="s-sit" data-sd="situation">${esc(d.situation)}</textarea>
  <label class="f" for="s-not">What did you notice?<span>Body, thoughts, urges, words</span></label><textarea id="s-not" data-sd="noticed">${esc(d.noticed)}</textarea>
+ <label class="f">Where did you feel it?<span>Tap the body or the words. Pick as many as fit.</span></label>${bodyPicker(d.body||[],'sd')}
  <label class="f">Who was leading?</label><div class="chips">${LEADS.map(([k,n])=>`<button class="chip" data-lead="${k}" aria-pressed="${d.lead===k}">${n}</button>`).join('')}</div>
  <label class="f">How activated was it?</label><div class="dots">${[1,2,3,4,5].map(n=>`<button data-int="${n}" aria-pressed="${d.intensity===n}" aria-label="Activation ${n}">${n}</button>`).join('')}</div></div>
  <button class="btn pink big" id="saveSight">Save</button>`}
@@ -317,7 +358,7 @@ function vSelf(){
 function prepData(){const since=ui.since||ldate(new Date(Date.now()-7*864e5));const ss=St.all('sightings').filter(s=>String(s.at).slice(0,10)>=since).sort((a,b)=>String(a.at).localeCompare(b.at));const ms=St.all('moments').filter(m=>String(m.at).slice(0,10)>=since);const sc=St.all('selfchecks').filter(s=>String(s.date).slice(0,10)>=since);const qs=St.all('questions').filter(q=>!q.done);return{since,ss,ms,sc,qs}}
 function prepText(){const{since,ss,ms,sc,qs}=prepData();const by=new Map();ss.forEach(s=>{const k=label(part(s.partId));by.set(k,[...(by.get(k)||[]),s])});
  let t=`Parts notes since ${fday(since)}\n\n`;
- if(by.size){t+='Who showed up\n';for(const[k,a]of by){t+=`\n${k} (${a.length})\n`;a.forEach(s=>t+=`- ${fday(s.at)}: ${[s.situation,s.noticed].filter(Boolean).join('. ')}${s.lead?` [${LEADS.find(l=>l[0]===s.lead)?.[1]}]`:''}\n`)}}else t+='No sightings logged.\n';
+ if(by.size){t+='Who showed up\n';for(const[k,a]of by){t+=`\n${k} (${a.length})\n`;a.forEach(s=>t+=`- ${fday(s.at)}: ${[s.situation,s.noticed,(s.body||[]).length?'Felt in '+s.body.map(k=>BODY_NAME[k]||k).join(', '):''].filter(Boolean).join('. ')}${s.lead?` [${LEADS.find(l=>l[0]===s.lead)?.[1]}]`:''}\n`)}}else t+='No sightings logged.\n';
  if(ms.length){t+='\nVisits with parts\n';ms.forEach(m=>{t+=`- ${fday(m.at)}: ${label(part(m.partId))}, activation ${m.startAct} to ${m.endAct}${m.unblended?', had to unblend first':''}${(m.feel||[]).length?`, felt ${m.feel.join(', ')}`:''}\n`;Object.entries(m.answers||{}).forEach(([q,a])=>t+=`    ${q} ${a}\n`)})}
  if(sc.length)t+='\nSelf energy (average out of 5)\n'+G.CS.map(([k,n])=>`- ${n}: ${(sc.reduce((a,x)=>a+(+x.scores?.[k]||0),0)/sc.length).toFixed(1)}`).join('\n')+'\n';
  if(qs.length)t+='\nThings I want to bring up\n'+qs.map(q=>'- '+q.text).join('\n')+'\n';return t}
@@ -384,8 +425,8 @@ function modal(html){const m=$('#modal');m.innerHTML=`<div class="mcard panel" r
 function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML=''}
 function levelUp(l){sfx('fanfare');confetti(90);modal(`<svg viewBox="0 0 100 100" class="mart">${A.sun('joy',1)}</svg><h2>Self level ${l}!</h2><p>The sun in your garden just got a little brighter. Every visit, check-in and noticing counts.</p><button class="btn pink big" data-close="1">Yay!</button>`)}
 
-const VIEWS={garden:vGarden,add:vAdd,build:vBuild,part:vPart,encounter:vEncounter,journal:vJournal,learn:vLearn,lesson:vLesson,shop:vShop,log:vLog,map:vMap,self:vSelf,prep:vPrep,settings:vSettings,intro:vIntro};
-let lastPhase='';function render(){hud();tabs();document.body.classList.toggle('gview',ui.view==='garden');const ph=ui.view==='encounter'?ui.enc?.phase:'';if(ph&&ph!==lastPhase)scrollTo({top:0});lastPhase=ph;$('#main').innerHTML=(VIEWS[ui.view]||vGarden)();const r=$('#prepRaw');if(r)r.textContent=prepText();if(ui.view==='garden')fitSwipe();if(ui.view==='encounter'&&ui.enc?.phase==='breathe')runBreath()}
+const VIEWS={garden:vGarden,add:vAdd,build:vBuild,part:vPart,encounter:vEncounter,sos:vSos,journal:vJournal,learn:vLearn,lesson:vLesson,shop:vShop,log:vLog,map:vMap,self:vSelf,prep:vPrep,settings:vSettings,intro:vIntro};
+let lastPhase='';function render(){hud();tabs();document.body.classList.toggle('gview',ui.view==='garden');const ph=ui.view==='encounter'?ui.enc?.phase:'';if(ph&&ph!==lastPhase)scrollTo({top:0});lastPhase=ph;$('#main').innerHTML=(VIEWS[ui.view]||vGarden)();const r=$('#prepRaw');if(r)r.textContent=prepText();if(ui.view==='garden')fitSwipe();if(ui.view==='encounter'&&ui.enc?.phase==='breathe')runBreath();if(ui.view==='sos'&&ui.sos?.step===0)runSosBreath()}
 function softRender(){const a=document.activeElement;if(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){dirty=true;hud();return}if(ui.view==='encounter'&&ui.enc?.phase==='breathe'){hud();return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(dirty&&!(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){dirty=false;render()}},60));
 let brT=[];function runBreath(){brT.forEach(clearTimeout);brT=[];const seq=['Breathe in…','Breathe out…','Breathe in…','Breathe out…'];seq.forEach((t,i)=>brT.push(setTimeout(()=>{const el=$('#brText');if(el)el.textContent=t},i*4000)));brT.push(setTimeout(()=>{const d=$('#brDone'),t=$('#brText');if(d)d.hidden=false;if(t)t.textContent='Gently ask it to give you some room.'},16000))}
@@ -429,10 +470,14 @@ function newDraft(name,type){const L=TYPE_LOOK[type]||TYPE_LOOK.Unsure;go('build
 const pick=a=>a[Math.floor(Math.random()*a.length)][0];
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied');return true}catch(e){toast('Couldn\'t copy. Select the text instead.');return false}}
 document.addEventListener('click',async ev=>{
- const b=ev.target.closest('button,[data-go],[data-part],label[for=imp],#giftTap');if(!b)return;const d=b.dataset,e=ui.enc;
- if(d.go){go(d.go,d.go==='log'?{forPart:''}:{});return}
+ const b=ev.target.closest('button,[data-go],[data-part],[data-bm],label[for=imp],#giftTap');if(!b)return;const d=b.dataset,e=ui.enc;
+ if(d.go){go(d.go,d.go==='log'?{forPart:''}:{});if(d.go==='sos')sfx('soft');return}
 
  if(d.gp!==undefined){const sw=$('#swipe'),k=+d.gp;ui.gp=k;document.querySelectorAll('.pills [data-gp]').forEach(x=>x.setAttribute('aria-selected',+x.dataset.gp===k));sw?.scrollTo({left:k*sw.clientWidth,behavior:'smooth'});return}
+ if(d.bm){const k=d.bm,tgt=ui.view==='sos'?ui.sos:ui.sd;if(!tgt)return;const L=tgt.body=tgt.body||[];if(k==='whole'){tgt.body=L.includes('whole')?[]:['whole']}else{const w=L.indexOf('whole');if(w>=0)L.splice(w,1);const i=L.indexOf(k);i<0?L.push(k):L.splice(i,1)}sfx('pop');render();return}
+ if(d.sosp!==undefined){ui.sos.partId=d.sosp;render();return}
+ if(d.sosi){ui.sos.int=+d.sosi;render();return}
+ if(d.sos){if(d.sos==='next'){sosT.forEach(clearTimeout);ui.sos.step++;render();scrollTo({top:0});return}if(d.sos==='soft'||d.sos==='notyet'){await finishSos(d.sos==='soft');return}}
  if(d.close){closeModal();return}
  if(b.id==='quickTend'){const ps=parts().filter(p=>!p.free);const top=ps.sort((x,y)=>G.activation(y)-G.activation(x))[0];const pk=top&&G.activation(top)>0?top:rnd(ps.length?ps:parts());if(pk)startTend(pk.id);return}
  if(d.lesson){go('lesson',{lid:d.lesson,page:'read'});return}
@@ -517,7 +562,7 @@ document.addEventListener('click',async ev=>{
  if(b.id==='finish'){await finishVisit();return}
  if(b.id==='endDone'){go('garden');return}
 });
-document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('g[role=button]')){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('g[role=button],g[data-bm]')){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
  if(ev.key==='Enter'&&ev.target.id==='newq'){ev.preventDefault();$('#addq')?.click()}if(ev.key==='Enter'&&ev.target.id==='ownname'){ev.preventDefault();$('#ownGo')?.click()}});
 document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
  if(d.sd&&ui.sd)ui.sd[d.sd]=t.value;if(d.scn&&ui.sc)ui.sc.note=t.value;if(t.id==='ownname')ui.own=t.value;if(t.id==='bname'&&ui.draft)ui.draft.name=t.value;

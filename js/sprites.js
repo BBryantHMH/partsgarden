@@ -117,7 +117,7 @@ function fxFront(o,an){let s='';const[cx,cy]=an.crown;
 /* creature(kind,color,accessory,expression,opts) -> svg string */
 function creature(kind='wisp',c='#a98bff',a='none',ex='neutral',o={}){
  const an=ANCH[kind]||ANCH.wisp,dl=(o.delay??-(Math.random()*3)).toFixed(2);
- const small=o.type==='Exile'&&!o.free;const inner=`<g class="spr ex-${ex}" style="--d:${dl}s"${small?' transform="translate(50 96) scale(.9) translate(-50 -96)"':''}>`+(o.free?`<circle class="glow" cx="50" cy="55" r="48" fill="${glowG('#ffe680')}"/>`:fxBack(o))+`<ellipse class="gshadow" cx="50" cy="95" rx="26" ry="4.5" fill="${shadowG()}"/><g class="hop">`+body(kind,c)+`<g class="facewrap">`+face(an.eye,ex,an.cx||50,an.sp||8)+`</g>`+acc(a,an)+(o.item&&o.item!=='none'?(o.item==='scarf'?acc('scarf',an):`<g transform="translate(${an.hand[0]} ${an.hand[1]}) scale(1.4) translate(${-an.hand[0]} ${-an.hand[1]})">${acc(o.item,an)}</g>`):'')+`</g>`+fxFront(o,an)+(o.free?sparkles():'')+`</g>`;
+ const small=o.type==='Exile'&&!o.free;const inner=`<g class="spr ex-${ex}" style="--d:${dl}s"${small?' transform="translate(50 96) scale(.9) translate(-50 -96)"':''}>`+(o.free?`<circle class="glow" cx="50" cy="55" r="48" fill="${glowG('#ffe680')}"/>`:fxBack(o))+`<ellipse class="gshadow" cx="50" cy="95" rx="26" ry="4.5" fill="${shadowG()}"/><g class="hop">`+body(kind,c)+`<g class="facewrap">`+face(an.eye,ex,an.cx||50,an.sp||8)+`</g>`+acc(a,an)+(o.item&&o.item!=='none'?(o.item==='scarf'?acc('scarf',an):`<g transform="translate(${an.hand[0]} ${an.hand[1]}) scale(1.4) translate(${-an.hand[0]} ${-an.hand[1]})">${acc(o.item,an)}</g>`):'')+`</g>`+fxFront(o,an)+(o.free?sparkles():trustFx(o.lv))+`</g>`;
  if(o.inner)return inner;
  return`<svg viewBox="0 0 100 100" class="${o.cls??'cr'}" aria-hidden="true">${inner}</svg>`}
 
@@ -143,6 +143,16 @@ function logo(o={}){const R=o.bleed?60:46;
  <path d="M45 34.5V25" stroke="#2f9e6b" stroke-width="2" stroke-linecap="round"/><path d="M45 28c-6 0-8-3.4-8-6 3.6 0 8 1.6 8 6zM45 26c5 0 7.6-3 7.6-5.4-3.6 0-7.6 1.6-7.6 5.4z" fill="${g('#3fe0a6')}" stroke="#2f9e6b" stroke-width=".9" stroke-linejoin="round"/>
  <g fill="#fffbe0"><circle cx="24" cy="30" r="1.1" opacity=".9"/><circle cx="84" cy="60" r="1" opacity=".8"/><circle cx="12" cy="56" r=".9" opacity=".8"/></g></g>
  ${o.bleed?'':`<circle cx="50" cy="50" r="${R}" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="50" cy="50" r="${R+1.7}" fill="none" stroke="#2a1f3d" stroke-opacity=".14" stroke-width=".8"/>`}`}
+
+
+/* Self at night: a sleepy, glowing moon */
+function moon(ex='calm',glow=.6){const y='#fff1b8';return`<g class="spr ex-${ex}" style="--d:0s"><circle class="glow" cx="50" cy="50" r="${46+4*glow}" fill="${glowG('#fff6d6')}" opacity="${(.5+.5*glow).toFixed(2)}"/><g class="breathe"><circle cx="50" cy="50" r="28" fill="${g(y)}" ${st('#ffd34d',2)}/><circle cx="62" cy="38" r="5" fill="#f3dd8f" opacity=".7"/><circle cx="38" cy="64" r="3.6" fill="#f3dd8f" opacity=".7"/><circle cx="66" cy="62" r="2.6" fill="#f3dd8f" opacity=".7"/>${gloss(40,38,9,6,-25)}<g class="facewrap">`+face(50,ex)+`</g></g><g class="twinkle"><path d="M84 22l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z" fill="#fff6c2"/></g></g>`}
+/* Trust shows on the sprite: a floating heart, then sparkles, then a glowing ring */
+function trustFx(lv){if(!lv||lv<2)return'';let s='';
+ if(lv>=4)s+=`<ellipse class="ring" cx="50" cy="94" rx="30" ry="6" fill="none" stroke="#ffe680" stroke-width="3" opacity=".8"/><ellipse cx="50" cy="94" rx="30" ry="6" fill="none" stroke="#ff8fc0" stroke-width="1.2" opacity=".7"/>`;
+ if(lv>=3)s+=`<g class="spk2">${[[14,34,.7],[88,46,.6],[84,14,.5]].slice(0,lv>=4?3:2).map(([x,y,k],i)=>`<path style="animation-delay:${i*.5}s" transform="translate(${x} ${y}) scale(${k})" d="M0-7L2-2L7 0L2 2L0 7L-2 2L-7 0L-2-2Z" fill="#ffe14d" stroke="#c99a00" stroke-width="1.2"/>`).join('')}</g>`;
+ s+=`<g class="theart"><path d="M90 30s-6-3.6-6-7.6a3.2 3.2 0 0 1 6-1.8a3.2 3.2 0 0 1 6 1.8c0 4-6 7.6-6 7.6z" fill="${g('#ff5fa2')}" stroke="#c21f74" stroke-width="1"/></g>`;
+ return s}
 
 /* Game icons (24x24) */
 const ICONS={
@@ -175,5 +185,5 @@ const ICONS={
  light:()=>`<circle cx="12" cy="12" r="9" fill="${glowG('#fff3a6')}"/><circle cx="12" cy="12" r="5" fill="${g('#fff3a6')}" ${st('#ffd34d',1.6)}/>`};
 function icon(k,cls='ic'){return`<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${ICONS[k]?ICONS[k]():''}</svg>`}
 
-window.PGArt={logo,creature,sun,icon,face,shade,g,lg,hl,glowG,shadowG,INK};
+window.PGArt={moon,logo,creature,sun,icon,face,shade,g,lg,hl,glowG,shadowG,INK};
 })();

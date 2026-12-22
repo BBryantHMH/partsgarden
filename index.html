@@ -414,6 +414,31 @@ body.gview main{padding:0;max-width:none}
 .claude.handoff{white-space:normal;text-align:left;background:linear-gradient(160deg,#fff,#fff4fa);border:1.5px solid #ffd0e6}
 .hand{display:flex;gap:12px;align-items:center}.hmark{width:56px;height:56px;flex:none}
 .handoff .btn.big{text-decoration:none;margin-top:12px}.handoff pre.claude{white-space:pre-wrap;font-size:13px;max-height:220px;overflow:auto}
+/* body map */
+.bmwrap{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;margin-top:6px}
+.bodymap{width:100%;height:auto;max-width:170px}
+.bodymap .bm{cursor:pointer;transition:transform .15s}
+.bodymap .bm:active{transform:scale(.96)}
+.bodymap .bm.on>*{stroke:#ff3d97}
+.bmchips{gap:6px}.bmchips .chip{min-height:38px;padding:5px 11px;font-size:14px}
+.bmwrap.heat{grid-template-columns:minmax(0,130px) minmax(0,1fr)}
+@media(max-width:360px){.bmwrap{grid-template-columns:minmax(0,1fr)}.bodymap{margin:0 auto}}
+/* flooded */
+.stagewrap{position:relative}
+.sosbtn{position:absolute;left:10px;top:10px;z-index:2;border:0;border-radius:999px;padding:7px 14px 7px 9px;min-height:40px;display:flex;align-items:center;gap:6px;font:800 15px "Baloo 2",sans-serif;color:#0d5f6b;background:linear-gradient(180deg,#e9fdff,#9ff0f8);box-shadow:inset 0 2px 0 #fff,0 3px 0 #5fcfdc,0 10px 18px -8px #2fd0e0aa}
+.sosbtn svg{width:22px;height:22px}
+.sosbtn:active{transform:translateY(2px);box-shadow:inset 0 2px 0 #fff,0 1px 0 #5fcfdc}
+.sos h2{font-size:30px}.sos .btn.big{margin-top:12px}
+.sosdots{margin:4px 0 0}
+.breath.big2{width:170px;height:170px;margin:22px auto 10px}
+.brtxt{font:800 22px "Baloo 2",sans-serif;color:#1f9ec0;min-height:32px}
+.say{background:linear-gradient(160deg,#e9fdff,#fff4fa);border-radius:18px;padding:14px 16px;margin:12px 0}
+.say b{display:block;font:800 22px/1.25 "Baloo 2",sans-serif;color:var(--ink);margin-top:4px}
+.sosspr svg{width:150px;height:150px}
+/* trust shows on sprites */
+.spr .theart{transform-box:fill-box;transform-origin:center;animation:float 2.4s ease-in-out infinite}
+.spr .spk2 path{transform-box:fill-box;transform-origin:center;animation:twinkle 2s ease-in-out infinite}
+.spr .ring{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:380px){.cards{grid-template-columns:minmax(0,1fr)}.herosprite svg{width:100px;height:100px}}
 </style>

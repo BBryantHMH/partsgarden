@@ -60,5 +60,14 @@ function earned(st,meta){return st.moments.reduce((a,m)=>a+(+m.xp||0)+(+m.bonus|
 function balance(st,meta){return Math.max(0,earned(st,meta)-(+meta.spent||0))}
 function giftRoll(){const r=Math.random();return r<.08?100:r<.3?50:r<.65?30:20}
 
-window.PGContent={LESSONS,DECOR,PREMIUM,EARN,earned,balance,giftRoll};
+
+
+/* Garden themes: the same forest, painted differently. Bought in the shop, chosen in the shop. */
+const THEMES=[
+ {id:'forest',name:'Enchanted forest',cost:0,desc:'Mossy, sunlit and magical',sky:['#7fdcf0','#d4f6ff','#ffe9f4'],far:['#b9c8ff','#9fd8e8'],mid:['#6fdcc0','#3fbf9e'],moss:['#a8f5cf','#6fe2b0','#36c48f'],leaf:['#3fd8a6','#7fe6b8','#2fc6a0','#4fdca0'],trunk:['#a77a86','#d6a8a6','#8e6474'],water:['#9ff0fb','#2bb6cf'],fx:null},
+ {id:'blossom',name:'Cherry blossom',cost:300,desc:'Pink petals drifting everywhere',sky:['#ffc9e3','#ffe6f2','#fff6fb'],far:['#f3c6ea','#e8d2f7'],mid:['#ffb3d6','#f08fbf'],moss:['#d6f7e2','#a9ecc6','#7fd9a8'],leaf:['#ff9fc8','#ffc8e0','#ff86b8','#ffd6ea'],trunk:['#8e6474','#b98a96','#6e4a5c'],water:['#ffd6ea','#f59ac4'],fx:'petals'},
+ {id:'winter',name:'Snowy winter',cost:300,desc:'Soft snow and frosted trees',sky:['#a9d6ff','#dceeff','#f4f9ff'],far:['#dbe6ff','#c6dcf5'],mid:['#e6f0fb','#c3d7ee'],moss:['#ffffff','#eef5fd','#d3e3f5'],leaf:['#cdeee6','#eefaf7','#b6e3d8','#dff5ef'],trunk:['#9a8aa3','#c4b6c8','#7d6e88'],water:['#e8f8ff','#b4dff2'],fx:'snow'},
+ {id:'clouds',name:'Cloud kingdom',cost:400,desc:'A floating garden in a pastel sky',sky:['#c9b8ff','#ffd6ec','#fff4d6'],far:['#ffffff','#f3ecff'],mid:['#ffffff','#ece4ff'],moss:['#ffffff','#f6f1ff','#e3d8ff'],leaf:['#ffd1e6','#c9f0ff','#fff1a8','#d9ccff'],trunk:['#b9a3e0','#d9ccff','#9a84c9'],water:['#c9f0ff','#9fd8ff'],fx:'sparkle'}];
+
+window.PGContent={THEMES,LESSONS,DECOR,PREMIUM,EARN,earned,balance,giftRoll};
 })();
