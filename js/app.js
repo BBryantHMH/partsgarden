@@ -333,7 +333,10 @@ function vPrep(){const{since,ss,ms}=prepData(),allq=St.all('questions').sort((a,
 /* ---------- settings ---------- */
 function vSettings(){const cloud=St.mode==='cloud';
  return`<button class="back" data-go="garden">‹ Garden</button><h2 class="light">Settings</h2>
- <div class="panel"><h3>Where your garden is saved</h3><p>${cloud?'In your private Claude artifact. It follows you on any device where you open it in Claude, and you can share a view-only copy with your therapist from Share.':'On this device only, in this browser. Nothing is sent anywhere. Back it up now and then, and use the backup to move it to another device.'}</p></div>
+ <div class="panel"><h3>Where your garden is saved</h3><p>${cloud?'In your private Claude artifact. It follows you on any device where you open it in Claude, and you can share a view-only copy with your therapist from Share.':'On this device only, in this browser. Nothing is sent anywhere. On iPhone, Safari and the home-screen app each keep their own garden, so use Move your garden below to bring it across. Back it up now and then, too.'}</p></div>
+ <div class="panel transfer"><h3>Move your garden</h3><p class="small">Moving between Safari and your home-screen app, or to a new phone? Copy your garden here, then paste it in the other place.</p>
+ <button class="btn pink big" id="copyGarden">${A.icon('gift')} Copy my garden</button><textarea id="gardenOut" hidden readonly aria-label="Your garden code"></textarea>
+ <label class="f" for="gardenIn">Paste a garden code<span>Tap and hold in the box, then Paste. Adding a garden keeps what's already here.</span></label><textarea id="gardenIn" placeholder="PARTSGARDEN…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button class="btn big" id="pasteGarden">Bring it in</button></div>
  <div class="panel"><h3>Backup</h3><p class="small">Save a backup file, or bring one in. Importing adds to what's here and updates matching items.</p><div class="row"><button class="btn" id="exp">Save a backup</button><label class="btn ghost" for="imp">Import a backup</label><input type="file" id="imp" accept="application/json,.json" hidden></div><textarea id="expText" hidden readonly aria-label="Backup text"></textarea></div>
  ${cloud?'':`<div class="panel"><h3>Put it on your home screen</h3><p><b>iPhone:</b> in Safari, tap Share, then “Add to Home Screen.”<br><b>Android:</b> in Chrome, tap the menu, then “Install app” or “Add to Home screen.”</p></div>`}
  <div class="panel"><h3>Sounds</h3><label class="cb"><input type="checkbox" id="soundTog" ${St.setting('sound')===false?'':'checked'}> Play little sounds for rewards and level-ups</label></div>
@@ -403,6 +406,19 @@ async function askClaude(k,btn){const out=$('#askOut');if(!out)return;const prom
  try{const t=await St.ask(prompt,t=>{out.textContent=t});out.textContent=t??'Asking Claude isn\'t available right now.'}catch(e){out.textContent=e?.code==='rate_limited'?'Claude needs a short breather. Try again in a minute.':e?.code==='not_granted'?'Asking Claude wasn\'t allowed.':'Something went wrong asking Claude.'}
  btn.disabled=false}
 
+/* ---------- garden transfer code ---------- */
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function gardenCode(){const raw=new TextEncoder().encode(St.exportJSON());
+ if(window.CompressionStream){try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());return'PARTSGARDEN.z.'+b64(z)}catch(e){}}
+ return'PARTSGARDEN.j.'+b64(raw)}
+async function readGardenCode(code){code=code.replace(/\s+/g,'');
+ if(code.startsWith('{'))return code;
+ const m=code.match(/^PARTSGARDEN\.([zj])\.(.+)$/);if(!m)throw new Error('That doesn\'t look like a garden code. Copy it again from Settings.');
+ let bytes;try{bytes=unb64(m[2])}catch(e){throw new Error('The code looks cut off. Copy it again.')}
+ if(m[1]==='z'){if(!window.DecompressionStream)throw new Error('This browser is too old to open that code. Try a backup file instead.');bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+ return new TextDecoder().decode(bytes)}
+
 /* ---------- events ---------- */
 const TYPE_LOOK={Manager:{cr:['gnome','owl','hedgehog','mushroom','bear'],col:['#a98bff','#c9b8ff','#8a5ad8','#8fa8ff','#5ec8ff','#2fc6c6']},Firefighter:{cr:['dragon','firefly','bee','kitty','wisp'],col:['#ff6b5a','#ff9e6b','#ffc75f','#ffd34d','#ff6f9c']},Exile:{cr:['bunny','fairy','mochi','ghost','cloud','snail'],col:['#ffb3c7','#ff8fc0','#c9b8ff','#f1efff','#5ec8ff','#3fd8a6']},Unsure:{cr:['wisp','mochi','cloud'],col:['#3fd8a6','#b8f06a','#5ec8ff']}};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -464,6 +480,10 @@ document.addEventListener('click',async ev=>{
  if(b.id==='addq'){const t=$('#newq').value.trim();if(!t)return;await St.put('questions',{id:uid(),text:t,done:false,created:isoNow()});render();$('#newq')?.focus();return}
  if(b.id==='copyPrep'){copy(prepText());return}
  /* settings */
+ if(b.id==='copyGarden'){const code=await gardenCode();const out=$('#gardenOut');let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}
+  out.value=code;out.hidden=false;if(!ok){out.focus();out.select()}sfx('chime');toast(ok?'Copied! Now open the other app and paste it in Settings.':'Select all the text in the box and copy it.');return}
+ if(b.id==='pasteGarden'){const raw=($('#gardenIn').value||'').trim();if(!raw){$('#gardenIn').focus();toast('Paste your garden code first');return}
+  try{const json=await readGardenCode(raw);const n=await St.importJSON(json);sfx('fanfare');confetti(80);toast(`Welcome home! Brought in ${n} items.`);go('garden',{gp:0})}catch(e){toast(e.message||'That code didn\'t work. Try copying it again.')}return}
  if(b.id==='exp'){const txt=St.exportJSON(),name=`parts-garden-backup-${ldate()}.json`;
   if(St.mode==='device'){try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup saved');return}catch(e){}}
   const ta=$('#expText');ta.hidden=false;ta.value=txt;await copy(txt);toast('Backup copied. Paste it into a note or file.');return}
