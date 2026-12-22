@@ -52,10 +52,10 @@ function go(view,extra={}){const gp=ui.gp;ui=Object.assign({view},extra);if(view
 const TABS=[['garden','Garden'],['journal','Journal'],['learn','Learn'],['shop','Shop'],['self','Self']];
 function hud(){const st=state(),sl=G.selfLevel(G.selfXP(st)),sk=G.streak(st,ldate());
  $('#hud').innerHTML=`<button class="hudself" data-go="self" aria-label="Self level ${sl.l}"><svg viewBox="0 0 100 100" class="hsun">${A.sun('joy',G.selfGlow(st))}</svg><span><b>Self Lv ${sl.l}</b><i class="bar"><i style="width:${sl.pct}%"></i></i></span></button><span class="streak" title="Days tending in a row">${A.icon('sprout')}<b>${sk}</b></span><button class="coins" id="coins" data-go="shop" aria-label="${coins()} sunbeams. Open the shop">${A.icon('coin')}<b>${coins()}</b></button><button class="iconbtn" data-go="settings" aria-label="Settings and backup">${A.icon('gear')}</button>`}
-function tabs(){const top={sos:'garden',part:'garden',add:'garden',build:'garden',encounter:'garden',log:'journal',settings:'garden',intro:'garden',map:'garden',prep:'journal',lesson:'learn'}[ui.view]||ui.view;
+function tabs(){const top={sos:'garden',part:'garden',add:'garden',build:'garden',encounter:'garden',log:'journal',recap:'journal',export:'journal',settings:'garden',intro:'garden',map:'garden',prep:'journal',lesson:'learn'}[ui.view]||ui.view;
  $('#tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-go="${k}" ${top===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${A.icon(k).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><span>${n}</span></button>`).join('');
  $('#tabs').hidden=ui.view==='encounter';
- $('#fab').hidden=St.readOnly||['log','build','encounter','add','intro','settings','garden','sos'].includes(ui.view)}
+ $('#fab').hidden=St.readOnly||['log','build','encounter','add','intro','settings','garden','sos','recap','export'].includes(ui.view)}
 
 /* ---------- garden ---------- */
 const ZONES={Manager:{x:8,y:266,w:190,h:92,t:'Mushroom gate',s:'Managers',lx:72,ly:224,c:'#cdbbff',d:'#ffffff',max:124},Firefighter:{x:202,y:266,w:190,h:92,t:'The well',s:'Firefighters',lx:262,ly:224,c:'#ffb8a8',d:'#ffd34d',max:124},Unsure:{x:14,y:392,w:236,h:60,t:'Mossy clearing',s:'Not sure yet',lx:326,ly:416,c:'#a8f0d0',d:'#a98bff',max:84},Exile:{x:96,y:492,w:208,h:84,t:'Hollow tree',s:'Exiles',lx:200,ly:452,c:'#ffc4e2',d:'#7fd6ff',max:104}};
@@ -161,7 +161,7 @@ function vGarden(){
  /* panel 2: today */
  h+=`<section class="gp" aria-label="Today">`;
  if(act.length&&!St.readOnly)h+=`<div class="panel callout"><div class="mini">${sprite(act[0])}</div><div><b>${esc(act[0].name)} is ${esc(G.MOOD[G.expression(act[0])].toLowerCase())}.</b><p class="small">“${esc(G.line(act[0]))}”</p><button class="btn pink small" data-tend="${esc(act[0].id)}">Tend to it</button></div></div>`;
- h+=quests()+`</section>`;
+ h+=quests()+`<button class="panel weekcard" data-go="recap" data-from="garden"><svg viewBox="0 0 100 100" class="wkico">${A.sun('joy',.9)}</svg><span><b>Your week in the garden</b><span class="small">Who showed up, where you felt it, and how Self grew</span></span><span class="chev">›</span></button></section>`;
  /* panel 3: parts */
  h+=`<section class="gp" aria-label="Your parts"><div class="row between" style="margin:12px 0 10px"><h3>Your parts</h3>${St.readOnly?'':'<button class="btn small" data-go="add">+ Plant a part</button>'}</div>`;
  h+=ps.length?`<div class="plist">${ps.map(p=>{const li=G.levelInfo(p);return`<button class="pcard" data-part="${esc(p.id)}">${sprite(p)}<span><b>${esc(p.name)}</b><span class="tag t-${typeOf(p)}">${G.TYPE_LABEL[typeOf(p)]}</span><span class="tiny">Lv ${li.l} ${esc(li.name)} · ${esc(G.MOOD[G.expression(p)])}</span></span></button>`}).join('')}</div>`:`<p class="banner">No parts yet. Plant the first one you've been noticing.</p>`;
@@ -206,7 +206,7 @@ function bodyMap(sel=[],heat=null){const on=k=>sel.includes(k)||sel.includes('wh
  ${R('chest','<rect x="54" y="82" width="52" height="38" rx="16" FILL stroke="#c9b8ff" stroke-width="2.4"/>')}
  ${R('throat','<rect x="70" y="64" width="20" height="16" rx="7" FILL stroke="#c9b8ff" stroke-width="2.4"/>')}
  ${R('head','<circle cx="80" cy="38" r="28" FILL stroke="#c9b8ff" stroke-width="2.4"/>')}
- ${R('jaw','<ellipse cx="80" cy="49" rx="19" ry="12" FILL stroke="#c9b8ff" stroke-width="2" stroke-dasharray="3 3"/>')}
+ ${R('jaw','<path d="M54.5 44a26 26 0 0 0 51 0z" FILL stroke="#c9b8ff" stroke-width="1.6" stroke-dasharray="3 3"/>')}
  <g pointer-events="none"><path d="M70 36q3-3 6 0M84 36q3-3 6 0" stroke="#2a1f3d" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="44" rx="3.6" ry="2.2" fill="#ff6f9c" opacity=".45"/><ellipse cx="94" cy="44" rx="3.6" ry="2.2" fill="#ff6f9c" opacity=".45"/><path d="M77 48q3 2.4 6 0" stroke="#2a1f3d" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg>`}
 function bodyPicker(sel,key){return`<div class="bmwrap">${bodyMap(sel)}<div class="chips bmchips">${[...BODY,['whole','Whole body']].map(([k,n])=>`<button class="chip" data-bm="${k}" data-bmk="${key}" aria-pressed="${sel.includes(k)}">${n}</button>`).join('')}</div></div>`}
 function bodyHeat(list){const h={};list.forEach(s=>(s.body||[]).forEach(k=>{if(k==='whole')BODY.forEach(([b])=>h[b]=(h[b]||0)+1);else h[k]=(h[k]||0)+1}));return h}
@@ -301,10 +301,127 @@ async function finishSos(soft){const o=ui.sos,p=o.partId&&part(o.partId),lvB=sel
   if(soft){await St.put('moments',{id:uid(),at:ldt(),partId:p.id,kind:'sos',feel:[],actions:['space'],startAct:a,endAct:Math.max(0,a-1),xp:8,bonus:5,unblended:true,answers:{}});amt+=13}}
  render();requestAnimationFrame(()=>{reward($('.sos h2')?.getBoundingClientRect(),amt,lvB);if(soft){confetti(60);sfx('chime')}})}
 
+/* ---------- weekly recap ---------- */
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const TOD=[['Morning',5,12],['Afternoon',12,17],['Evening',17,21],['Night',21,29]];
+const todOf=at=>{const h=+String(at).slice(11,13)||0,hh=h<5?h+24:h;return(TOD.find(([,a,b])=>hh>=a&&hh<b)||TOD[3])[0]};
+function rangeData(from,to){const inR=d=>{const x=String(d).slice(0,10);return x>=from&&x<=to};
+ const st=state();return{from,to,ss:st.sightings.filter(x=>inR(x.at)).sort((a,b)=>String(a.at).localeCompare(b.at)),ms:st.moments.filter(x=>inR(x.at)).sort((a,b)=>String(a.at).localeCompare(b.at)),sc:st.selfchecks.filter(x=>inR(x.date)),qs:st.questions.filter(q=>!q.done)}}
+function weekRange(off=0){const end=new Date();end.setDate(end.getDate()-7*off);const start=new Date(end);start.setDate(end.getDate()-6);return[ldate(start),ldate(end)]}
+function avgCs(sc){if(!sc.length)return null;const o={};G.CS.forEach(([k])=>o[k]=sc.reduce((a,x)=>a+(+x.scores?.[k]||0),0)/sc.length);return o}
+function countBy(list,f){const m=new Map();list.forEach(x=>{const k=f(x);if(k!=null)m.set(k,(m.get(k)||0)+1)});return[...m].sort((a,b)=>b[1]-a[1])}
+function weekStats(from,to){const d=rangeData(from,to),{ss,ms,sc}=d;
+ const byPart=countBy(ss,s=>s.partId||''),top=byPart[0]&&part(byPart[0][0]);
+ const days=[];for(let t=new Date(from+'T12:00');ldate(t)<=to;t.setDate(t.getDate()+1))days.push(ldate(t));
+ const perDay=days.map(x=>[x,ss.filter(s=>String(s.at).startsWith(x)).length+ms.filter(m=>String(m.at).startsWith(x)).length]);
+ const tod=TOD.map(([n])=>[n,ss.filter(s=>todOf(s.at)===n).length]);
+ const leads=countBy(ss.filter(s=>s.lead),s=>s.lead);const selfLed=ss.filter(s=>s.lead==='Self').length;
+ const settled=ms.filter(m=>+m.endAct<+m.startAct).length,trust=ms.reduce((a,m)=>a+(+m.xp||0)+(+m.bonus||0),0);
+ const beams=trust+ss.length*C.EARN.sighting+sc.length*C.EARN.selfcheck;
+ const heat=bodyHeat(ss),topBody=Object.entries(heat).sort((a,b)=>b[1]-a[1])[0];
+ const busy=[...perDay].sort((a,b)=>b[1]-a[1])[0];
+ let pattern='';
+ if(top){const wd=countBy(ss.filter(s=>s.partId===top.id),s=>new Date(String(s.at).slice(0,10)+'T12:00').getDay())[0];if(wd&&wd[1]>=2)pattern=`${top.name} showed up most on ${WD[wd[0]]}s.`}
+ if(!pattern){const t=[...tod].sort((a,b)=>b[1]-a[1])[0];if(t&&t[1]>=2&&t[1]/ss.length>=.5)pattern=`Most of your parts showed up in the ${t[0].toLowerCase()}.`}
+ if(!pattern&&topBody&&topBody[1]>=2)pattern=`Your parts kept showing up in your ${BODY_NAME[topBody[0]].toLowerCase()}.`
+ if(!pattern&&selfLed)pattern=`You were mostly Self-led in ${selfLed} of ${ss.length} sightings.`;
+ if(!pattern)pattern='Every time you noticed a part, you gave it a little room. That adds up.';
+ return{...d,days,byPart,top,perDay,tod,leads,selfLed,settled,trust,beams,heat,topBody,busy,pattern,cs:avgCs(sc)}}
+function recapText(w){let t=`My week in the garden, ${fday(w.from)} to ${fday(w.to)}\n\n`;
+ t+=`${w.ss.length} sightings, ${w.ms.length} visits, ${w.sc.length} Self check-ins\n`;
+ if(w.byPart.length)t+=`Who showed up: ${w.byPart.map(([id,n])=>`${label(part(id))} (${n})`).join(', ')}\n`;
+ if(w.topBody)t+=`Felt most in: ${Object.entries(w.heat).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>`${BODY_NAME[k]} (${n})`).join(', ')}\n`;
+ if(w.ss.length)t+=`Time of day: ${w.tod.filter(x=>x[1]).map(([n,c])=>`${n} ${c}`).join(', ')}\n`;
+ if(w.leads.length)t+=`Who was leading: ${w.leads.map(([k,n])=>`${LEADS.find(l=>l[0]===k)?.[1]} ${n}`).join(', ')}\n`;
+ if(w.ms.length)t+=`Visits that helped a part settle: ${w.settled} of ${w.ms.length}\n`;
+ if(w.cs)t+=`Self energy (avg of 5): ${G.CS.map(([k,n])=>`${n} ${w.cs[k].toFixed(1)}`).join(', ')}\n`;
+ return t+`\nPattern: ${w.pattern}\n`}
+function vRecap(){const off=ui.woff||0,[from,to]=weekRange(off),w=weekStats(from,to);const mxD=Math.max(1,...w.perDay.map(x=>x[1])),mxT=Math.max(1,...w.tod.map(x=>x[1]));
+ const empty=!w.ss.length&&!w.ms.length&&!w.sc.length;
+ let h=`<button class="back" data-go="${ui.from||'journal'}">‹ Back</button><div class="wknav"><button class="iconbtn" data-woff="${off+1}" aria-label="Earlier week">‹</button><div class="center"><h2 class="light">Your week in the garden</h2><p class="light small">${esc(fday(from))} to ${esc(fday(to))}</p></div><button class="iconbtn" data-woff="${Math.max(0,off-1)}" aria-label="Later week" ${off?'':'disabled'}>›</button></div>`;
+ if(empty)return h+`<div class="panel center"><svg viewBox="0 0 100 100" class="mart">${A.sun('calm',.4)}</svg><h3>A quiet week</h3><p class="small">Nothing logged in these seven days. That's okay. When a part shows up, tap "+ Showed up" and it will appear here.</p></div>`;
+ const S=[];
+ S.push(['c1',`<p class="wk">This week you</p><div class="bignums"><div><b>${w.ss.length}</b><span>noticed a part</span></div><div><b>${w.ms.length}</b><span>visits</span></div><div><b>${w.sc.length}</b><span>Self check-ins</span></div><div><b>${w.beams}</b><span>sunbeams</span></div></div><p class="wkf">Noticing is the whole practice. Look at you.</p>`]);
+ if(w.top)S.push(['c2',`<p class="wk">Your loudest part</p><div class="wkspr">${sprite(w.top)}</div><h3>${esc(w.top.name)}</h3><p>Showed up <b>${w.byPart[0][1]}</b> time${w.byPart[0][1]===1?'':'s'}</p>${w.byPart.length>1?`<div class="wkrest">${w.byPart.slice(1,5).map(([id,n])=>{const p=part(id);return`<span>${p?sprite(p,'av'):''}${esc(label(p))} · ${n}</span>`}).join('')}</div>`:''}<p class="wkf">It works hard. Maybe it needs a visit.</p>`]);
+ S.push(['c3',`<p class="wk">When things came up</p><div class="wkbars">${w.perDay.map(([d,n])=>`<div><i style="height:${(n/mxD*100).toFixed(0)}%"></i><span>${WD[new Date(d+'T12:00').getDay()].slice(0,2)}</span></div>`).join('')}</div>${w.busy[1]?`<p>Busiest day: <b>${WD[new Date(w.busy[0]+'T12:00').getDay()]}</b></p>`:''}${w.ss.length?`<div class="wktod">${w.tod.map(([n,c])=>`<div><span>${n}</span><i><i style="width:${(c/mxT*100).toFixed(0)}%"></i></i><b>${c}</b></div>`).join('')}</div>`:''}`]);
+ if(w.topBody)S.push(['c4',`<p class="wk">Where you felt it</p><div class="wkbody">${bodyMap([],w.heat)}</div><p>Mostly in your <b>${esc(BODY_NAME[w.topBody[0]].toLowerCase())}</b></p>`]);
+ S.push(['c5',`<p class="wk">Self this week</p>${w.cs?`<div class="wkflower">${flower(w.cs,220,true)}</div><p>Strongest: <b>${esc(G.CS.slice().sort((a,b)=>w.cs[b[0]]-w.cs[a[0]])[0][1])}</b></p>`:`<svg viewBox="0 0 100 100" class="mart">${A.sun('calm',.5)}</svg><p>No Self check-ins this week. Tap the sun next week to grow your flower.</p>`}${w.ss.length?`<p class="small">Self-led in <b>${w.selfLed}</b> of ${w.ss.length} sightings</p>`:''}${w.ms.length?`<p class="small"><b>${w.settled}</b> of ${w.ms.length} visits helped a part settle · <b>+${w.trust}</b> trust</p>`:''}`]);
+ S.push(['c6',`<p class="wk">Something to notice</p><p class="wkpat">${esc(w.pattern)}</p><div class="col"><button class="btn pink big" data-go="export" data-from="${from}" data-to="${to}">${A.icon('prep','mini2')} Make a therapist summary</button><button class="btn ghost" id="copyRecap">Copy my week</button><button class="btn ghost" data-ask="recap">Reflect with Claude</button></div><div class="claude" id="askOut" hidden></div>`]);
+ return h+`<div class="wrapx" id="wrapx">${S.map(([c,x],i)=>`<section class="wcard ${c}" aria-label="Slide ${i+1} of ${S.length}">${x}</section>`).join('')}</div><div class="wkdots">${S.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><p class="swipehint dark">Swipe through your week ›</p>`}
+
+/* ---------- therapist export ---------- */
+const EXS=[['overview','Overview and who showed up'],['body','Body map'],['self','Self energy'],['questions','Things to bring up'],['profiles','Part profiles'],['log','Sightings log'],['visits','Visits and what parts said']];
+function exOpts(){if(!ui.ex){const t=ldate(),f=ldate(new Date(Date.now()-13*864e5));ui.ex={from:ui.from2||f,to:ui.to2||t,secs:Object.fromEntries(EXS.map(([k])=>[k,true])),details:true,name:St.setting('exName')||''}}return ui.ex}
+function exportData(o){const d=rangeData(o.from,o.to),w=weekStats(o.from,o.to);return{...w,o}}
+function exPText(p){if(!p)return'';const li=G.levelInfo(p);return[`${p.name} (${G.TYPE_LABEL[typeOf(p)]}, trust: ${li.name})`,...fieldsFor(p).filter(([k])=>p[k]).map(([k,n])=>`  ${n}: ${p[k]}`)].join('\n')}
+function exportText(o){const x=exportData(o),S=o.secs,det=o.details;let t=`PARTS WORK SUMMARY${o.name?` · ${o.name}`:''}\n${fday(o.from)} to ${fday(o.to)}\n\n`;
+ if(S.overview){t+=`OVERVIEW\n${x.ss.length} sightings · ${x.ms.length} visits · ${x.sc.length} Self check-ins\n`;if(x.leads.length)t+=`Who was leading: ${x.leads.map(([k,n])=>`${LEADS.find(l=>l[0]===k)?.[1]} ${n}`).join(', ')}\n`;if(x.ms.length)t+=`Visits that helped a part settle: ${x.settled} of ${x.ms.length}\n`;t+=`Pattern: ${x.pattern}\n\nWHO SHOWED UP\n`;
+  t+=(x.byPart.map(([id,n])=>{const p=part(id),a=x.ss.filter(s=>(s.partId||'')===id),avg=a.reduce((q,s)=>q+(+s.intensity||0),0)/a.length;return`- ${label(p)}${p?` (${G.TYPE_LABEL[typeOf(p)]})`:''}: ${n} time${n===1?'':'s'}, avg activation ${avg.toFixed(1)}/5`}).join('\n')||'- No sightings')+'\n\n'}
+ if(S.body&&x.topBody)t+=`BODY\nFelt most in: ${Object.entries(x.heat).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${BODY_NAME[k]} (${n})`).join(', ')}\n\n`;
+ if(S.self&&x.cs)t+=`SELF ENERGY (avg of ${x.sc.length} check-in${x.sc.length===1?'':'s'}, out of 5)\n${G.CS.map(([k,n])=>`- ${n}: ${x.cs[k].toFixed(1)}`).join('\n')}\n\n`;
+ if(S.questions&&x.qs.length)t+=`THINGS I WANT TO BRING UP\n${x.qs.map(q=>'- '+q.text).join('\n')}\n\n`;
+ if(S.profiles){const ps=parts();if(ps.length)t+=`PART PROFILES\n${ps.map(exPText).join('\n\n')}\n\n`}
+ if(S.log&&x.ss.length)t+=`SIGHTINGS LOG\n${x.ss.map(s=>`- ${fday(s.at)} ${String(s.at).slice(11,16)} · ${label(part(s.partId))} · activation ${s.intensity||'?'}/5${s.lead?` · ${LEADS.find(l=>l[0]===s.lead)?.[1]}`:''}${(s.body||[]).length?` · felt in ${s.body.map(k=>BODY_NAME[k]).join(', ')}`:''}${s.sos?' · flooded moment':''}${det&&s.situation?`\n    Happening: ${s.situation}`:''}${det&&s.noticed?`\n    Noticed: ${s.noticed}`:''}`).join('\n')}\n\n`;
+ if(S.visits&&x.ms.length)t+=`VISITS\n${x.ms.map(m=>`- ${fday(m.at)} · ${label(part(m.partId))} · activation ${m.startAct} to ${m.endAct}${m.unblended?' · unblended first':''}${(m.feel||[]).length?` · felt ${m.feel.join(', ')}`:''}${det?Object.entries(m.answers||{}).map(([q,a])=>`\n    ${q} ${a}`).join(''):''}`).join('\n')}\n`;
+ return t.trim()+'\n'}
+function vExport(){const o=exOpts(),x=exportData(o),pr=[[7,'1 week'],[14,'2 weeks'],[30,'1 month'],[90,'3 months']];
+ return`<button class="back" data-go="journal">‹ Journal</button><h2 class="light">Share with your therapist</h2><p class="light small">Make a clean summary to send or print. You choose what goes in.</p>
+ <div class="panel"><h3>Time span</h3><div class="chips">${pr.map(([n,l])=>`<button class="chip" data-exr="${n}" aria-pressed="${o.from===ldate(new Date(Date.now()-(n-1)*864e5))&&o.to===ldate()}">${l}</button>`).join('')}</div>
+ <div class="row nowrap" style="margin-top:10px"><div><label class="f" for="exFrom">From</label><input type="date" id="exFrom" value="${esc(o.from)}"></div><div><label class="f" for="exTo">To</label><input type="date" id="exTo" value="${esc(o.to)}"></div></div>
+ <p class="tiny">${x.ss.length} sightings · ${x.ms.length} visits · ${x.sc.length} Self check-ins in this span</p></div>
+ <div class="panel"><h3>What to include</h3><div class="qlist">${EXS.map(([k,n])=>`<label class="cb"><input type="checkbox" data-exs="${k}" ${o.secs[k]?'checked':''}><span>${n}</span></label>`).join('')}</div>
+ <label class="cb" style="margin-top:8px"><input type="checkbox" id="exDet" ${o.details?'checked':''}><span>Include what I wrote <span class="tiny">(situations, what I noticed, what parts said)</span></span></label>
+ <label class="f" for="exName">Your name on it <span>Optional</span></label><input type="text" id="exName" value="${esc(o.name)}" placeholder="Leave blank to skip"></div>
+ <div class="panel"><div class="col"><button class="btn pink big" id="exPdf">${A.icon('prep','mini2')} Make PDF</button><div id="exReady"></div><button class="btn ghost" id="exCopy">Copy as text</button></div><details><summary>Preview the text</summary><pre class="claude">${esc(exportText(o))}</pre></details><p class="tiny">Your notes stay on your phone until you choose to send them.</p></div>`}
+let jspdfP=null;function loadJsPDF(){if(window.jspdf)return Promise.resolve(window.jspdf);return jspdfP||(jspdfP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>ok(window.jspdf);sc.onerror=()=>{jspdfP=null;no(new Error('load'))};document.head.appendChild(sc)}))}
+function svgPng(svg,w,h){const defs=[...document.querySelectorAll('svg[aria-hidden="true"][width="0"] defs')].map(d=>d.innerHTML).join('');
+ const s=svg.replace(/^<svg([^>]*)>/,(m,a)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"${a.replace(/\s(width|height|class)="[^"]*"/g,'')}><defs>${defs}</defs>`);
+ return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=w*3;c.height=h*3;c.getContext('2d').drawImage(im,0,0,w*3,h*3);ok(c.toDataURL('image/png'))};im.onerror=()=>ok(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})}
+const pdfSafe=t=>String(t??'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/\u2192/g,'to').replace(/[^\x09\x0a\x20-\x7e\xa0-\xff]/g,'');
+async function makePdf(o){const{jsPDF}=await loadJsPDF(),x=exportData(o),S=o.secs,det=o.details;
+ const doc=new jsPDF({unit:'pt',format:'letter'}),W=612,H=792,M=50,CW=W-2*M;let y=M;
+ const INKC=[42,31,61],PINK=[230,60,140],LIL=[150,120,220],GREY=[110,100,130];
+ const col=c=>doc.setTextColor(...c),font=(st,sz)=>{doc.setFont('helvetica',st);doc.setFontSize(sz)};
+ const need=h=>{if(y+h>H-M){doc.addPage();y=M}};
+ const para=(t,sz=10,st='normal',c=INKC,ind=0,gap=3)=>{font(st,sz);col(c);doc.splitTextToSize(pdfSafe(t),CW-ind).forEach(l=>{need(sz+gap);doc.text(l,M+ind,y+sz);y+=sz+gap})};
+ const head=t=>{need(40);y+=10;font('bold',13);col(PINK);doc.text(pdfSafe(t).toUpperCase(),M,y+13);y+=19;doc.setDrawColor(...LIL);doc.setLineWidth(.8);doc.line(M,y,M+CW,y);y+=10};
+ const icons={};for(const p of parts())icons[p.id]=await svgPng(sprite(p,'cr'),100,100);
+ const sun=await svgPng(`<svg viewBox="0 0 100 100">${A.sun('joy',.8)}</svg>`,100,100);
+ /* title */
+ if(sun)doc.addImage(sun,'PNG',M,y-4,44,44);font('bold',22);col(INKC);doc.text('Parts work summary',M+54,y+18);font('normal',11);col(GREY);doc.text(pdfSafe(`${o.name?o.name+'  ·  ':''}${fday(o.from)} to ${fday(o.to)}`),M+54,y+35);y+=54;
+ doc.setDrawColor(...PINK);doc.setLineWidth(2);doc.line(M,y,M+CW,y);y+=16;
+ if(S.overview){const stats=[[x.ss.length,'sightings'],[x.ms.length,'visits'],[x.sc.length,'Self check-ins'],[x.ss.length?Math.round(x.selfLed/x.ss.length*100)+'%':'-','Self-led']];const bw=(CW-30)/4;
+  stats.forEach(([n,l],i)=>{const bx=M+i*(bw+10);doc.setFillColor(246,240,255);doc.roundedRect(bx,y,bw,54,10,10,'F');font('bold',20);col(PINK);doc.text(String(n),bx+bw/2,y+26,{align:'center'});font('normal',9);col(GREY);doc.text(l,bx+bw/2,y+42,{align:'center'})});y+=66;
+  para(`Pattern: ${x.pattern}`,10,'italic',GREY);if(x.ms.length)para(`${x.settled} of ${x.ms.length} visits helped a part settle.`,10,'normal',GREY);
+  head('Who showed up');
+  if(!x.byPart.length)para('No sightings in this span.');
+  x.byPart.forEach(([id,n])=>{const p=part(id),a=x.ss.filter(s=>(s.partId||'')===id),avg=a.reduce((q,s)=>q+(+s.intensity||0),0)/a.length,hb=Object.entries(bodyHeat(a)).sort((q,r)=>r[1]-q[1]).slice(0,3).map(([k])=>BODY_NAME[k]).join(', ');need(40);
+   if(p&&icons[id])doc.addImage(icons[id],'PNG',M,y,32,32);font('bold',11);col(INKC);doc.text(pdfSafe(label(p)),M+42,y+13);font('normal',9);col(GREY);doc.text(pdfSafe(`${p?G.TYPE_LABEL[typeOf(p)]+' · trust: '+G.levelInfo(p).name:''}${hb?'  ·  felt in '+hb:''}`),M+42,y+26);
+   font('bold',11);col(INKC);doc.text(`${n}x`,M+CW-70,y+13,{align:'right'});font('normal',9);col(GREY);doc.text(`avg ${avg.toFixed(1)}/5`,M+CW,y+13,{align:'right'});
+   doc.setFillColor(240,234,250);doc.roundedRect(M+CW-130,y+20,130,6,3,3,'F');doc.setFillColor(...PINK);doc.roundedRect(M+CW-130,y+20,130*n/x.byPart[0][1],6,3,3,'F');y+=40});
+  if(x.leads.length)para(`Who was leading: ${x.leads.map(([k,n])=>`${LEADS.find(l=>l[0]===k)?.[1]} ${n}`).join('  ·  ')}`,10,'normal',GREY)}
+ if(S.body&&x.topBody){head('Where it was felt in the body');need(170);const img=await svgPng(bodyMap([],x.heat),130,180);if(img)doc.addImage(img,'PNG',M,y,115,160);const y0=y;y+=10;
+  Object.entries(x.heat).sort((a,b)=>b[1]-a[1]).forEach(([k,n])=>{font('normal',10);col(INKC);doc.text(pdfSafe(BODY_NAME[k]),M+140,y+10);doc.setFillColor(...PINK);doc.roundedRect(M+240,y+3,160*n/x.topBody[1],8,4,4,'F');col(GREY);doc.text(String(n),M+410,y+10);y+=17});y=Math.max(y,y0+166)}
+ if(S.self&&x.cs){head(`Self energy (average of ${x.sc.length} check-in${x.sc.length===1?'':'s'}, out of 5)`);G.CS.forEach(([k,n,c])=>{need(18);font('normal',10);col(INKC);doc.text(n,M,y+10);doc.setFillColor(240,234,250);doc.roundedRect(M+90,y+3,250,8,4,4,'F');const rgb=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));doc.setFillColor(...rgb);doc.roundedRect(M+90,y+3,Math.max(8,250*x.cs[k]/5),8,4,4,'F');col(GREY);doc.text(x.cs[k].toFixed(1),M+350,y+10);y+=17})}
+ if(S.questions&&x.qs.length){head('Things I want to bring up');x.qs.forEach(q=>para('-  '+q.text,10.5))}
+ if(S.profiles&&parts().length){head('Part profiles');for(const p of parts()){const f=fieldsFor(p).filter(([k])=>p[k]);need(44);if(icons[p.id])doc.addImage(icons[p.id],'PNG',M,y,30,30);font('bold',11.5);col(INKC);doc.text(pdfSafe(p.name),M+40,y+13);font('normal',9);col(GREY);doc.text(pdfSafe(`${G.TYPE_LABEL[typeOf(p)]} · trust: ${G.levelInfo(p).name}${p.free?' · unburdened':''}`),M+40,y+26);y+=36;f.forEach(([k,n])=>{para(n,9,'bold',LIL,40,2);para(p[k],10,'normal',INKC,40,3)});y+=6}}
+ if(S.log&&x.ss.length){head('Sightings log');x.ss.forEach(s=>{need(30);para(`${fday(s.at)} ${String(s.at).slice(11,16)}  ·  ${label(part(s.partId))}`,10,'bold');para(`Activation ${s.intensity||'?'}/5${s.lead?'  ·  '+LEADS.find(l=>l[0]===s.lead)?.[1]:''}${(s.body||[]).length?'  ·  felt in '+s.body.map(k=>BODY_NAME[k]).join(', '):''}${s.sos?'  ·  flooded moment':''}`,9,'normal',GREY,12);if(det&&s.situation)para('Happening: '+s.situation,10,'normal',INKC,12);if(det&&s.noticed)para('Noticed: '+s.noticed,10,'normal',INKC,12);y+=5})}
+ if(S.visits&&x.ms.length){head('Visits with parts');x.ms.forEach(m=>{need(30);para(`${fday(m.at)}  ·  ${label(part(m.partId))}`,10,'bold');para(`Activation ${m.startAct} to ${m.endAct}${m.unblended?'  ·  unblended first':''}${(m.feel||[]).length?'  ·  felt '+m.feel.join(', '):''}`,9,'normal',GREY,12);if(det)Object.entries(m.answers||{}).forEach(([q,a])=>{para(q,9,'bold',LIL,12,2);para(a,10,'normal',INKC,12)});y+=5})}
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);font('normal',8);col(GREY);doc.text('The Parts Garden  ·  personal notes, shared by choice',M,H-26);doc.text(`${i} of ${n}`,W-M,H-26,{align:'right'})}
+ return doc.output('blob')}
+let exFile=null;
+async function doExport(btn){const o=exOpts();if(!Object.values(o.secs).some(Boolean)){toast('Pick at least one thing to include');return}
+ btn.disabled=true;const lbl=btn.innerHTML;btn.textContent='Making your PDF…';
+ try{const blob=await makePdf(o);const name=`Parts summary ${o.from} to ${o.to}.pdf`;exFile=new File([blob],name,{type:'application/pdf'});const url=URL.createObjectURL(blob);
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[exFile]}));
+  $('#exReady').innerHTML=`<div class="exready">${A.icon('star','mini2')}<b>Your PDF is ready</b>${canShare?'<button class="btn mint big" id="exShare">Share or save PDF</button>':''}<a class="btn ${canShare?'ghost':'mint big'}" href="${url}" download="${esc(name)}" id="exDl">Download PDF</a><a class="tiny" href="${url}" target="_blank" rel="noopener">Open it in a new tab</a></div>`;sfx('chime');confetti(40)}
+ catch(e){console.warn(e);toast('Couldn\'t make the PDF here. Copy as text instead.')}
+ btn.disabled=false;btn.innerHTML=lbl}
+
 /* ---------- journal ---------- */
 function vJournal(){
  const f=ui.filter||'';const items=[...St.all('sightings').map(s=>({...s,_t:s.at,_s:1})),...St.all('moments').map(m=>({...m,_t:m.at}))].filter(x=>!f||x.partId===f).sort((a,b)=>String(b._t).localeCompare(a._t));
- let h=`<h2 class="light">Journal</h2><p class="light small">Every sighting and every visit. Patterns show up over time.</p><div class="row">${St.readOnly?'':'<button class="btn pink" data-go="log">+ A part showed up</button>'}<button class="btn ghost" data-go="prep">${A.icon('prep','mini2')} Therapy prep</button></div>
+ let h=`<h2 class="light">Journal</h2><p class="light small">Every sighting and every visit. Patterns show up over time.</p><div class="row">${St.readOnly?'':'<button class="btn pink" data-go="log">+ A part showed up</button>'}<button class="btn ghost" data-go="prep">${A.icon('prep','mini2')} Therapy prep</button></div><div class="row" style="margin-top:8px"><button class="btn ghost small" data-go="recap">${A.icon('star','mini2')} Your week</button><button class="btn ghost small" data-go="export">Share with therapist</button></div>
  <div class="chips" style="margin:14px 0"><button class="chip" data-filter="" aria-pressed="${!f}">All</button>${parts().map(p=>`<button class="chip" data-filter="${esc(p.id)}" aria-pressed="${f===p.id}">${sprite(p,'av')}${esc(p.name)}</button>`).join('')}</div>`;
  if(items.length>=3)h+=`<div class="panel"><h3>Notice patterns</h3><p class="small">Claude looks across your recent entries and reflects back what stands out.</p><button class="btn ghost small" data-ask="patterns">Look for patterns</button><div class="claude" id="askOut" hidden></div></div>`;
  if(!items.length)return h+`<p class="banner">Nothing yet. When a part shows up, log it here.</p>`;
@@ -369,7 +486,7 @@ function vPrep(){const{since,ss,ms}=prepData(),allq=St.all('questions').sort((a,
  <h3 style="margin-top:16px">Who showed up</h3>${counts.size?[...counts].sort((a,b)=>b[1]-a[1]).map(([id,n])=>{const p=part(id);return`<div class="barrow">${p?sprite(p,'av'):'<span class="av"></span>'}<span class="bn">${esc(label(p))}</span><span class="track"><i style="width:${(n/mx*100).toFixed(0)}%"></i></span><b>${n}</b></div>`}).join(''):'<p class="small">No sightings in this stretch.</p>'}<p class="tiny">${ms.length} visit${ms.length===1?'':'s'} with parts in this stretch.</p></div>
  <div class="panel"><h3>Things to bring up</h3><div class="qlist">${allq.map(q=>`<label class="cb"><input type="checkbox" data-q="${esc(q.id)}" ${q.done?'checked':''} ${St.readOnly?'disabled':''}><span style="${q.done?'text-decoration:line-through;opacity:.6':''}">${esc(q.text)}</span></label>`).join('')||'<p class="small">Nothing yet.</p>'}</div>
  ${St.readOnly?'':`<div class="row nowrap" style="margin-top:10px"><input type="text" id="newq" placeholder="A question or something to explore" aria-label="New thing to bring up"><button class="btn small" id="addq">Add</button></div>`}</div>
- <div class="panel"><h3>Your summary</h3><div class="row"><button class="btn small" id="copyPrep">Copy summary</button><button class="btn ghost small" data-ask="prep">Draft with Claude</button></div><div class="claude" id="askOut" hidden></div><details><summary>See the full summary</summary><pre class="claude" id="prepRaw"></pre></details></div>`}
+ <div class="panel"><h3>Your summary</h3><div class="row"><button class="btn small" id="copyPrep">Copy summary</button><button class="btn pink small" data-go="export">Make a PDF</button><button class="btn ghost small" data-ask="prep">Draft with Claude</button></div><div class="claude" id="askOut" hidden></div><details><summary>See the full summary</summary><pre class="claude" id="prepRaw"></pre></details></div>`}
 
 /* ---------- settings ---------- */
 function vSettings(){const cloud=St.mode==='cloud';
@@ -425,8 +542,8 @@ function modal(html){const m=$('#modal');m.innerHTML=`<div class="mcard panel" r
 function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML=''}
 function levelUp(l){sfx('fanfare');confetti(90);modal(`<svg viewBox="0 0 100 100" class="mart">${A.sun('joy',1)}</svg><h2>Self level ${l}!</h2><p>The sun in your garden just got a little brighter. Every visit, check-in and noticing counts.</p><button class="btn pink big" data-close="1">Yay!</button>`)}
 
-const VIEWS={garden:vGarden,add:vAdd,build:vBuild,part:vPart,encounter:vEncounter,sos:vSos,journal:vJournal,learn:vLearn,lesson:vLesson,shop:vShop,log:vLog,map:vMap,self:vSelf,prep:vPrep,settings:vSettings,intro:vIntro};
-let lastPhase='';function render(){hud();tabs();document.body.classList.toggle('gview',ui.view==='garden');const ph=ui.view==='encounter'?ui.enc?.phase:'';if(ph&&ph!==lastPhase)scrollTo({top:0});lastPhase=ph;$('#main').innerHTML=(VIEWS[ui.view]||vGarden)();const r=$('#prepRaw');if(r)r.textContent=prepText();if(ui.view==='garden')fitSwipe();if(ui.view==='encounter'&&ui.enc?.phase==='breathe')runBreath();if(ui.view==='sos'&&ui.sos?.step===0)runSosBreath()}
+const VIEWS={garden:vGarden,add:vAdd,build:vBuild,part:vPart,encounter:vEncounter,sos:vSos,journal:vJournal,recap:vRecap,export:vExport,learn:vLearn,lesson:vLesson,shop:vShop,log:vLog,map:vMap,self:vSelf,prep:vPrep,settings:vSettings,intro:vIntro};
+let lastPhase='';function render(){hud();tabs();document.body.classList.toggle('gview',ui.view==='garden');const ph=ui.view==='encounter'?ui.enc?.phase:'';if(ph&&ph!==lastPhase)scrollTo({top:0});lastPhase=ph;$('#main').innerHTML=(VIEWS[ui.view]||vGarden)();const r=$('#prepRaw');if(r)r.textContent=prepText();if(ui.view==='garden')fitSwipe();if(ui.view==='encounter'&&ui.enc?.phase==='breathe')runBreath();if(ui.view==='sos'&&ui.sos?.step===0)runSosBreath();if(ui.view==='export')loadJsPDF().catch(()=>{});if(ui.view==='recap'){const w=$('#wrapx');if(w)w.onscroll=()=>{const i=Math.round(w.scrollLeft/(w.firstElementChild.offsetWidth+12));document.querySelectorAll('.wkdots i').forEach((d,k)=>d.classList.toggle('on',k===i))}}}
 function softRender(){const a=document.activeElement;if(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){dirty=true;hud();return}if(ui.view==='encounter'&&ui.enc?.phase==='breathe'){hud();return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(dirty&&!(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){dirty=false;render()}},60));
 let brT=[];function runBreath(){brT.forEach(clearTimeout);brT=[];const seq=['Breathe in…','Breathe out…','Breathe in…','Breathe out…'];seq.forEach((t,i)=>brT.push(setTimeout(()=>{const el=$('#brText');if(el)el.textContent=t},i*4000)));brT.push(setTimeout(()=>{const d=$('#brDone'),t=$('#brText');if(d)d.hidden=false;if(t)t.textContent='Gently ask it to give you some room.'},16000))}
@@ -440,6 +557,7 @@ function promptFor(k){
  if(k==='part'){const p=part(ui.partId);return`Here is one of her parts:\n${pText(p)}\n\nRecent entries:\n${St.all('sightings').filter(s=>s.partId===p.id).slice(-6).map(sText).join('\n')}\n${St.all('moments').filter(m=>m.partId===p.id).slice(-4).map(mText).join('\n')}\n\nOffer 4 short, gentle, curious questions she could ask this part from Self. ${p.type==='Exile'?'This is an exile: keep them very gentle and about connection, and add one line that deeper work is best with her therapist.':''} Number them, with one short intro line.`}
  if(k==='visit'){const e=ui.enc,p=part(e.partId);return`She just visited this part:\n${pText(p)}\n\nThe visit: felt ${e.feel.join(', ')}; ${e.unblended?'had to ask a blended part to step back first; ':''}offered ${e.used.map(x=>G.ACTIONS[x].name).join(', ')}; activation went from ${e.startAct} to ${G.activation(p)}. What it said: ${Object.entries(e.answers).map(([q,a])=>q+' '+a).join(' / ')||'nothing written'}\n\nReflect back in 3 or 4 sentences what seems meaningful about this visit, and offer one thing she might be curious about next time.`}
  if(k==='patterns'){const all=[...St.all('sightings').map(sText),...St.all('moments').map(mText)].sort().reverse().slice(0,40);return`Her parts: ${parts().map(p=>`${p.name} (${G.TYPE_LABEL[typeOf(p)]})`).join(', ')}\n\nRecent entries, newest first:\n${all.join('\n')}\n\nReflect back 3 or 4 short patterns (times, situations, parts that travel together, when Self was leading). Then one curious question to sit with. Only describe what the entries show.`}
+ if(k==='recap'){const[f,t]=weekRange(ui.woff||0);return`Here is her week of parts work:\n\n${recapText(weekStats(f,t))}\n\nReflect back in 4 to 6 warm, short sentences: what stands out about this week, one thing to appreciate about how she showed up, and one gentle curiosity to carry into next week. Plain text, no lists.`}
  if(k==='prep')return`She has therapy soon. Her notes:\n\n${prepText()}\n\nDraft a short summary (under 150 words) in first person as her own notes: which parts were most active and when, how Self showed up, and 2 or 3 threads worth bringing up. Plain text.`}
 async function askClaude(k,btn){const out=$('#askOut');if(!out)return;const prompt=VOICE+'\n\n'+promptFor(k);out.hidden=false;
  if(!St.canAsk()){let copied=false;try{await navigator.clipboard.writeText(prompt);copied=true}catch(e){}
@@ -471,13 +589,19 @@ const pick=a=>a[Math.floor(Math.random()*a.length)][0];
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied');return true}catch(e){toast('Couldn\'t copy. Select the text instead.');return false}}
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button,[data-go],[data-part],[data-bm],label[for=imp],#giftTap');if(!b)return;const d=b.dataset,e=ui.enc;
- if(d.go){go(d.go,d.go==='log'?{forPart:''}:{});if(d.go==='sos')sfx('soft');return}
+ if(d.go){go(d.go,d.go==='log'?{forPart:''}:d.go==='recap'?{from:d.from||'journal'}:d.go==='export'?{from2:d.from,to2:d.to}:{});if(d.go==='sos')sfx('soft');return}
 
  if(d.gp!==undefined){const sw=$('#swipe'),k=+d.gp;ui.gp=k;document.querySelectorAll('.pills [data-gp]').forEach(x=>x.setAttribute('aria-selected',+x.dataset.gp===k));sw?.scrollTo({left:k*sw.clientWidth,behavior:'smooth'});return}
  if(d.bm){const k=d.bm,tgt=ui.view==='sos'?ui.sos:ui.sd;if(!tgt)return;const L=tgt.body=tgt.body||[];if(k==='whole'){tgt.body=L.includes('whole')?[]:['whole']}else{const w=L.indexOf('whole');if(w>=0)L.splice(w,1);const i=L.indexOf(k);i<0?L.push(k):L.splice(i,1)}sfx('pop');render();return}
  if(d.sosp!==undefined){ui.sos.partId=d.sosp;render();return}
  if(d.sosi){ui.sos.int=+d.sosi;render();return}
  if(d.sos){if(d.sos==='next'){sosT.forEach(clearTimeout);ui.sos.step++;render();scrollTo({top:0});return}if(d.sos==='soft'||d.sos==='notyet'){await finishSos(d.sos==='soft');return}}
+ if(d.woff!==undefined){ui.woff=+d.woff;render();return}
+ if(d.exr){const o=exOpts();o.from=ldate(new Date(Date.now()-(+d.exr-1)*864e5));o.to=ldate();exFile=null;render();return}
+ if(b.id==='exPdf'){await doExport(b);return}
+ if(b.id==='exShare'&&exFile){try{await navigator.share({files:[exFile],title:'Parts summary'})}catch(e){}return}
+ if(b.id==='exCopy'){copy(exportText(exOpts()));return}
+ if(b.id==='copyRecap'){const[f,t]=weekRange(ui.woff||0);copy(recapText(weekStats(f,t)));return}
  if(d.close){closeModal();return}
  if(b.id==='quickTend'){const ps=parts().filter(p=>!p.free);const top=ps.sort((x,y)=>G.activation(y)-G.activation(x))[0];const pk=top&&G.activation(top)>0?top:rnd(ps.length?ps:parts());if(pk)startTend(pk.id);return}
  if(d.lesson){go('lesson',{lid:d.lesson,page:'read'});return}
@@ -568,6 +692,7 @@ document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
  if(d.sd&&ui.sd)ui.sd[d.sd]=t.value;if(d.scn&&ui.sc)ui.sc.note=t.value;if(t.id==='ownname')ui.own=t.value;if(t.id==='bname'&&ui.draft)ui.draft.name=t.value;
  if(ui.enc){if(t.id==='qa')ui.enc.qa=t.value;if(t.id==='wit')ui.enc.wit=t.value;if(t.id==='ubWhat')ui.enc.ubWhat=t.value}});
 document.addEventListener('change',async ev=>{const t=ev.target,d=t.dataset;
+ if(ui.view==='export'){const o=exOpts();if(d.exs){o.secs[d.exs]=t.checked;render();return}if(t.id==='exDet'){o.details=t.checked;render();return}if(t.id==='exFrom'||t.id==='exTo'){if(t.value)o[t.id==='exFrom'?'from':'to']=t.value;render();return}if(t.id==='exName'){o.name=t.value.trim();St.setting('exName',o.name);render();return}}
  if(d.field){const p=part(ui.partId);if(p&&(p[d.field]||'')!==t.value){ui.openProfile=true;await savePart(p,{[d.field]:t.value});toast('Saved')}}
  if(t.id==='btype'&&ui.draft){const dr=ui.draft;if(dr.creature===DEF_CREATURE[dr.type])dr.creature=DEF_CREATURE[t.value];dr.type=t.value;render()}
  if(t.id==='since'){ui.since=t.value;render()}

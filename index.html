@@ -439,6 +439,49 @@ body.gview main{padding:0;max-width:none}
 .spr .theart{transform-box:fill-box;transform-origin:center;animation:float 2.4s ease-in-out infinite}
 .spr .spk2 path{transform-box:fill-box;transform-origin:center;animation:twinkle 2s ease-in-out infinite}
 .spr .ring{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}
+/* weekly recap */
+.wknav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px}.wknav h2{margin:0;font-size:25px}.wknav .iconbtn{font:800 26px/1 'Baloo 2',sans-serif}.wknav .iconbtn[disabled]{opacity:.35}
+.wrapx{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 10px;margin:8px -4px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wrapx::-webkit-scrollbar{display:none}
+.wcard{flex:0 0 86%;scroll-snap-align:center;min-height:440px;border-radius:30px;padding:24px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--ink);box-shadow:inset 0 3px 0 #ffffffaa,0 14px 28px -14px #6b3fd0aa;border:3px solid #fff}
+.wcard.c1{background:linear-gradient(160deg,#ffe0f0,#ffb3d9 60%,#ff8fc0)}
+.wcard.c2{background:linear-gradient(160deg,#fff5cc,#ffe27a 60%,#ffc94d)}
+.wcard.c3{background:linear-gradient(160deg,#dff9ff,#9fe8f6 60%,#6fd6ef)}
+.wcard.c4{background:linear-gradient(160deg,#ffe7dd,#ffc2a8 60%,#ff9f87)}
+.wcard.c5{background:linear-gradient(160deg,#e9fff4,#aef0cf 60%,#74dfb0)}
+.wcard.c6{background:linear-gradient(160deg,#f1e9ff,#d2bcff 60%,#b596ff)}
+.wcard h3{font-size:30px;margin:0}.wcard p{margin:0}
+.wk{font:800 15px "Baloo 2",sans-serif;text-transform:uppercase;letter-spacing:.08em;opacity:.7}
+.wkf{font-weight:700;opacity:.8;margin-top:6px!important}
+.bignums{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.bignums div{background:#ffffffb0;border-radius:20px;padding:12px 6px}
+.bignums b{display:block;font:800 44px/1 "Baloo 2",sans-serif;color:#e0347f}
+.bignums span{font-weight:700;font-size:14px}
+.wkspr svg{width:170px;height:170px;filter:drop-shadow(0 10px 12px #0002)}
+.wkrest{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px}
+.wkrest span{display:flex;align-items:center;gap:4px;background:#ffffffb0;border-radius:999px;padding:3px 10px 3px 4px;font-weight:700;font-size:13px}
+.wkrest .av{width:26px;height:26px}
+.wkbars{display:flex;align-items:flex-end;gap:7px;height:130px;width:100%;padding:0 4px}
+.wkbars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.wkbars i{display:block;width:100%;min-height:6px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#fff,#2fbfdf);box-shadow:inset 0 2px 0 #fff}
+.wkbars span{font-weight:800;font-size:12px}
+.wktod{width:100%;display:grid;gap:6px;margin-top:4px}
+.wktod div{display:grid;grid-template-columns:84px 1fr 22px;align-items:center;gap:8px;font-weight:700;font-size:14px;text-align:left}
+.wktod i{display:block;height:10px;border-radius:9px;background:#ffffff90}.wktod i i{background:#1f9ec0;height:100%}
+.wkbody svg{width:150px;height:auto}
+.wkflower svg{width:200px;height:200px}
+.wkpat{font:800 25px/1.25 "Baloo 2",sans-serif;margin:6px 0 10px!important}
+.wcard .col{display:flex;flex-direction:column;gap:8px;width:100%}
+.wcard .claude{text-align:left;width:100%}
+.wkdots{display:flex;justify-content:center;gap:6px;margin:4px 0}
+.wkdots i{width:8px;height:8px;border-radius:9px;background:#d9cdf5;transition:.2s}.wkdots i.on{width:22px;background:#ff5fa8}
+.swipehint.dark{color:var(--ink);opacity:.55}
+.weekcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;background:linear-gradient(135deg,#fff4fa,#f1e9ff);font:inherit;color:inherit}
+.weekcard .wkico{width:54px;height:54px;flex:none}.weekcard b{display:block;font:800 18px "Baloo 2",sans-serif}.weekcard .chev{margin-left:auto;font-size:28px;color:#b596ff}
+/* export */
+.col{display:flex;flex-direction:column;gap:8px}
+.exready{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border-radius:20px;background:linear-gradient(160deg,#e9fff4,#fff4fa);text-align:center}
+.exready b{font:800 20px "Baloo 2",sans-serif}.exready .btn{width:100%;text-align:center;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:380px){.cards{grid-template-columns:minmax(0,1fr)}.herosprite svg{width:100px;height:100px}}
 </style>
