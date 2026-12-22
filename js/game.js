@@ -71,8 +71,7 @@ function selfXP(st){return st.moments.reduce((a,m)=>a+(+m.xp||0),0)+st.sightings
 function selfLevel(xp){const l=Math.floor(Math.sqrt(xp/20))+1,cur=20*(l-1)**2,next=20*l**2;return{l,pct:Math.round((xp-cur)/(next-cur)*100),xp,toNext:next-xp}}
 function dayKey(iso){return String(iso).slice(0,10)}
 function streak(st,today){const days=new Set([...st.moments.map(m=>dayKey(m.at)),...st.sightings.map(s=>dayKey(s.at)),...st.selfchecks.map(s=>dayKey(s.date))]);
- let n=0;const d=new Date(today+'T12:00:00');if(!days.has(today))d.setDate(d.getDate()-1);
- for(;;){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(days.has(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
+ return days.size}
 function selfGlow(st){const s=[...st.selfchecks].sort((a,b)=>String(b.date).localeCompare(a.date))[0];if(!s)return .5;return CS.reduce((a,c)=>a+(+s.scores?.[c[0]]||0),0)/(5*CS.length)}
 
 const BADGES=[
@@ -86,8 +85,8 @@ const BADGES=[
  ['trusted','Trusted','A part reached Trusting',st=>st.parts.some(p=>level(p)>=3)],
  ['free','Set free','Unburdened an exile',st=>st.parts.some(p=>p.free)],
  ['sun','Sun keeper','7 Self check-ins',st=>st.selfchecks.length>=7],
- ['streak3','Three days tending','Tended your garden 3 days in a row',(st,t)=>streak(st,t)>=3],
- ['streak7','A week of tending','Tended your garden 7 days in a row',(st,t)=>streak(st,t)>=7]];
+ ['streak3','Three garden days','Tended your garden on 3 different days',(st,t)=>streak(st,t)>=3],
+ ['streak7','Seven garden days','Tended your garden on 7 different days',(st,t)=>streak(st,t)>=7]];
 
 const LIST={
 Manager:['Inner Critic','Perfectionist','People-Pleaser','Taskmaster','Controller','Caretaker','Pessimist','Hypervigilant Part','Avoidant Part','Judging Part','Planner','Advisor','Monitor','Reassurer','Stoic Part','Image Manager','Fixer','Approval-Seeker','Competitor','Rule Enforcer','Self-Sacrificing Part'],

@@ -69,5 +69,28 @@ const THEMES=[
  {id:'winter',name:'Snowy winter',cost:300,desc:'Soft snow and frosted trees',sky:['#a9d6ff','#dceeff','#f4f9ff'],far:['#dbe6ff','#c6dcf5'],mid:['#e6f0fb','#c3d7ee'],moss:['#ffffff','#eef5fd','#d3e3f5'],leaf:['#cdeee6','#eefaf7','#b6e3d8','#dff5ef'],trunk:['#9a8aa3','#c4b6c8','#7d6e88'],water:['#e8f8ff','#b4dff2'],fx:'snow'},
  {id:'clouds',name:'Cloud kingdom',cost:400,desc:'A floating garden in a pastel sky',sky:['#c9b8ff','#ffd6ec','#fff4d6'],far:['#ffffff','#f3ecff'],mid:['#ffffff','#ece4ff'],moss:['#ffffff','#f6f1ff','#e3d8ff'],leaf:['#ffd1e6','#c9f0ff','#fff1a8','#d9ccff'],trunk:['#b9a3e0','#d9ccff','#9a84c9'],water:['#c9f0ff','#9fd8ff'],fx:'sparkle'}];
 
-window.PGContent={THEMES,LESSONS,DECOR,PREMIUM,EARN,earned,balance,giftRoll};
+
+/* daily garden visitors, collected in the Visitor Book */
+const RARITY={common:{n:'Common',w:10,pay:5,c:'#7fd6a8'},uncommon:{n:'Uncommon',w:5,pay:15,c:'#7fc8ff'},rare:{n:'Rare',w:2,pay:30,c:'#b596ff'},legendary:{n:'Legendary',w:.6,pay:60,c:'#ffb000'}};
+const VISITORS=[
+ {id:'snailmail',name:'Snail Mail',cr:'snail',c:'#ffd6a8',acc:'none',item:'book',rar:'common',line:'Delivering kindness. Very, very slowly.'},
+ {id:'puddle',name:'Puddle Hopper',cr:'frog',c:'#9ff0c9',acc:'none',item:'umbrella',rar:'common',line:'Rain or shine, I hop by to say hi.'},
+ {id:'bumble',name:'Bumble',cr:'bee',c:'#ffe27a',acc:'none',item:'heart',rar:'common',line:'I brought you a heart. No reason!'},
+ {id:'mossbun',name:'Mossy Bun',cr:'bunny',c:'#c8f0b8',acc:'sprout',item:'none',rar:'common',line:'I ate one clover. It was worth it.'},
+ {id:'owlet',name:'Night Owlet',cr:'owl',c:'#d8c6ff',acc:'beanie',item:'lantern',rar:'common',line:'I stayed up just to see your garden.'},
+ {id:'lamp',name:'Lamplighter',cr:'firefly',c:'#fff1a8',acc:'none',item:'lantern',rar:'uncommon',line:'I light the path for parts who are scared of the dark.'},
+ {id:'pocketbear',name:'Pocket Bear',cr:'bear',c:'#ffcfa8',acc:'bow',item:'teddy',rar:'uncommon',line:'Hugs available. You can ask anytime.'},
+ {id:'teahog',name:'Tea Hedgehog',cr:'hedgehog',c:'#ffc2d1',acc:'tophat',item:'coffee',rar:'uncommon',line:'Tea? It is chamomile. Very calming.'},
+ {id:'partymochi',name:'Party Mochi',cr:'mochi',c:'#ffd1e6',acc:'party',item:'balloon',rar:'uncommon',line:'Is it your birthday? It is now!'},
+ {id:'wishfairy',name:'Wish Fairy',cr:'fairy',c:'#c9f0ff',acc:'crown',item:'wand',rar:'rare',line:'Make a wish for a part who is tired.'},
+ {id:'shepherd',name:'Cloud Shepherd',cr:'cloud',c:'#ffffff',acc:'halo',item:'scarf',rar:'rare',line:'I herd worries into soft little clouds.'},
+ {id:'moonghost',name:'Moon Ghost',cr:'ghost',c:'#e9e4ff',acc:'witch',item:'lantern',rar:'rare',line:'Boo! Sorry. I am shy too.'},
+ {id:'sage',name:'Toadstool Sage',cr:'mushroom',c:'#ff9fb8',acc:'glasses',item:'book',rar:'rare',line:'Every part makes sense once you know its story.'},
+ {id:'skydragon',name:'Sky Dragon',cr:'dragon',c:'#8fd8ff',acc:'crown',item:'shield',rar:'legendary',line:'I guard gardens where Self lives. Yours is glowing.'},
+ {id:'starwisp',name:'Star Wisp',cr:'wisp',c:'#fff6b0',acc:'halo',item:'wand',rar:'legendary',line:'I only visit when someone is being brave.'},
+ {id:'luckycat',name:'Lucky Cat',cr:'kitty',c:'#ffd34d',acc:'goldcrown',item:'bouquet',rar:'legendary',line:'Fortune favors the curious!'}];
+const hashStr=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const seeded=seed=>{let x=hashStr(seed)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%100000)/100000}};
+function visitorFor(day){const r=seeded('visitor'+day),tot=VISITORS.reduce((a,v)=>a+RARITY[v.rar].w,0);let k=r()*tot;for(const v of VISITORS){k-=RARITY[v.rar].w;if(k<=0)return v}return VISITORS[0]}
+window.PGContent={RARITY,VISITORS,visitorFor,seeded,hashStr,THEMES,LESSONS,DECOR,PREMIUM,EARN,earned,balance,giftRoll};
 })();
