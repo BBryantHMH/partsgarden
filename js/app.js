@@ -401,7 +401,10 @@ function promptFor(k){
  if(k==='patterns'){const all=[...St.all('sightings').map(sText),...St.all('moments').map(mText)].sort().reverse().slice(0,40);return`Her parts: ${parts().map(p=>`${p.name} (${G.TYPE_LABEL[typeOf(p)]})`).join(', ')}\n\nRecent entries, newest first:\n${all.join('\n')}\n\nReflect back 3 or 4 short patterns (times, situations, parts that travel together, when Self was leading). Then one curious question to sit with. Only describe what the entries show.`}
  if(k==='prep')return`She has therapy soon. Her notes:\n\n${prepText()}\n\nDraft a short summary (under 150 words) in first person as her own notes: which parts were most active and when, how Self showed up, and 2 or 3 threads worth bringing up. Plain text.`}
 async function askClaude(k,btn){const out=$('#askOut');if(!out)return;const prompt=VOICE+'\n\n'+promptFor(k);out.hidden=false;
- if(!St.canAsk()){out.innerHTML=`<p>Claude can't be reached from here, but you can take this to the Claude app.</p><button class="btn small" id="copyPrompt">Copy prompt for Claude</button>`;out.dataset.prompt=prompt;return}
+ if(!St.canAsk()){let copied=false;try{await navigator.clipboard.writeText(prompt);copied=true}catch(e){}
+  const enc=encodeURIComponent(prompt),url='https://claude.ai/new'+(enc.length<7000?'?q='+enc:'');
+  out.classList.add('handoff');out.innerHTML=`<div class="hand"><svg viewBox="0 0 100 100" class="hmark" aria-hidden="true">${A.logo()}</svg><div><b>Your reflection is ready</b><p class="small">${copied?'It\'s copied, too.':''} Tap below to open Claude. If the message isn't already filled in, press and hold the message box and tap Paste, then send.</p></div></div><a class="btn pink big" href="${esc(url)}" target="_blank" rel="noopener" id="openClaude">Open in Claude ›</a><button class="btn ghost small" id="copyPrompt" style="margin-top:10px">Copy it again</button><details><summary class="tiny">See what Claude will get</summary><pre class="claude"></pre></details>`;
+  out.querySelector('pre').textContent=prompt;out.dataset.prompt=prompt;sfx('chime');return}
  btn.disabled=true;out.textContent='Thinking…';
  try{const t=await St.ask(prompt,t=>{out.textContent=t});out.textContent=t??'Asking Claude isn\'t available right now.'}catch(e){out.textContent=e?.code==='rate_limited'?'Claude needs a short breather. Try again in a minute.':e?.code==='not_granted'?'Asking Claude wasn\'t allowed.':'Something went wrong asking Claude.'}
  btn.disabled=false}
@@ -447,6 +450,7 @@ document.addEventListener('click',async ev=>{
  if(d.part!==undefined&&!d.guard&&!d.pg){go('part',{partId:d.part});return}
  if(d.ask){askClaude(d.ask,b);return}
  if(b.id==='copyPrompt'){copy($('#askOut').dataset.prompt);return}
+ if(b.id==='openClaude'){return}
  /* plant */
  if(d.tab){ui.tab=d.tab;ui.own=$('#ownname')?.value||'';render();return}
  if(d.pick){newDraft(d.pick,d.ptype);return}
