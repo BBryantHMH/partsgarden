@@ -482,6 +482,23 @@ body.gview main{padding:0;max-width:none}
 .col{display:flex;flex-direction:column;gap:8px}
 .exready{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border-radius:20px;background:linear-gradient(160deg,#e9fff4,#fff4fa);text-align:center}
 .exready b{font:800 20px "Baloo 2",sans-serif}.exready .btn{width:100%;text-align:center;text-decoration:none}
+a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px}
+/* night + themes */
+.scene .star{animation:twinkle 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.scene.night .ffly circle:first-child{opacity:1}.scene.night .ffly{opacity:1}
+.scene.night .cloud,.scene.night .c2{opacity:.45}
+.scene .fall .pf{animation:fallp linear infinite}
+@keyframes fallp{0%{transform:translate(0,-20px) rotate(0)}50%{transform:translate(18px,300px) rotate(160deg)}100%{transform:translate(-6px,620px) rotate(320deg)}}
+.scene .fall.fx-snow .pf{animation-name:falls}
+@keyframes falls{0%{transform:translate(0,-20px)}50%{transform:translate(10px,300px)}100%{transform:translate(-4px,620px)}}
+/* polarization */
+.polduo{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:6px 0 10px}
+.polduo>div{display:flex;flex-direction:column;align-items:center;width:42%}
+.polduo>div svg{width:100%;max-width:140px;height:auto}
+.polduo b{font:800 17px "Baloo 2",sans-serif;margin-top:-4px}
+.polduo .polzig{width:16%;margin-bottom:60px;flex:none}
+.chips.center{justify-content:center}
+#polAns{margin-top:10px;min-height:90px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:380px){.cards{grid-template-columns:minmax(0,1fr)}.herosprite svg{width:100px;height:100px}}
 </style>
