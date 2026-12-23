@@ -35,6 +35,7 @@ function line(p){const a=activation(p),band=a>=4?'hi':a>=2?'mid':'lo',arr=(LINES
 /* Feelings toward a part. Only Self-like feelings let you tend. */
 const FEEL=[['curious',1],['compassionate',1],['calm',1],['open',1],['warm',1],['annoyed',0],['afraid of it',0],['want it gone',0],['overwhelmed',0],['judgy',0],['impatient',0]];
 const isSelfLike=w=>!!FEEL.find(f=>f[0]===w)?.[1];
+const FEEL_PART={annoyed:'The Annoyed One','afraid of it':'The Scared One','want it gone':'The Get-Rid-Of-It Part',overwhelmed:'The Overwhelmed One',judgy:'The Judge',impatient:'The Hurry-Up Part'};
 
 /* Curious questions. Some answers are kept in the part's profile. */
 const Q={protector:[[1,'What do you want me to know?','notes'],[1,'What\'s your job?','job'],[1,'How long have you been doing this?',null],[2,'What are you afraid would happen if you stopped?','fears'],[2,'How old do you think I am?',null],[2,'Where do you live in my body?','body'],[3,'What would you rather be doing, if you didn\'t have to do this?','gift'],[3,'What do you need from me to trust me more?','needs']],
@@ -93,5 +94,5 @@ Manager:['Inner Critic','Perfectionist','People-Pleaser','Taskmaster','Controlle
 Firefighter:['Addictive Part','Procrastinator','Self-Harming Part','Explosive Part','Overeater/Binger','Compulsive Shopper','Sexual Part','Numbing Part','Escapist Part','Adrenaline Seeker','Isolationist','Blamer','Gambler','Drinker','Social Butterfly','Over-Spender','Workaholic','Excessive Gamer','Over-Indulger','Impulsive Part'],
 Exile:['Abandoned Part','Shamed Part','Fearful Part','Lonely Part','Grief-Stricken Part','Helpless/Hopeless Part','Insecure Part','Unwanted Part','Ashamed Part','Neglected Part','Traumatized Part','Victimized Part','Invisible Part','Guilty Part','Confused Part','Vulnerable Part','Rejected Part','Overwhelmed Part','Abused Part','Despairing Part','Disillusioned Part','Dependent Part','Jealous Part','Embarrassed Part','Unloved Part']};
 
-window.PGGame={TYPES,TYPE_LABEL,LEVELS,level,levelInfo,trust,activation,expression,MOOD,scale,line,FEEL,isSelfLike,question,ACTIONS,actionsFor,REPLY,ELEMENTS,CS,selfXP,selfLevel,streak,selfGlow,BADGES,LIST};
+window.PGGame={FEEL_PART,TYPES,TYPE_LABEL,LEVELS,level,levelInfo,trust,activation,expression,MOOD,scale,line,FEEL,isSelfLike,question,ACTIONS,actionsFor,REPLY,ELEMENTS,CS,selfXP,selfLevel,streak,selfGlow,BADGES,LIST};
 })();
