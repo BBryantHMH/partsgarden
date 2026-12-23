@@ -73,22 +73,22 @@ const THEMES=[
 /* daily garden visitors, collected in the Visitor Book */
 const RARITY={common:{n:'Common',w:10,pay:5,c:'#7fd6a8'},uncommon:{n:'Uncommon',w:5,pay:15,c:'#7fc8ff'},rare:{n:'Rare',w:2,pay:30,c:'#b596ff'},legendary:{n:'Legendary',w:.6,pay:60,c:'#ffb000'}};
 const VISITORS=[
- {id:'snailmail',name:'Snail Mail',cr:'snail',c:'#ffd6a8',acc:'none',item:'book',rar:'common',line:'Delivering kindness. Very, very slowly.'},
- {id:'puddle',name:'Puddle Hopper',cr:'frog',c:'#9ff0c9',acc:'none',item:'umbrella',rar:'common',line:'Rain or shine, I hop by to say hi.'},
- {id:'bumble',name:'Bumble',cr:'bee',c:'#ffe27a',acc:'none',item:'heart',rar:'common',line:'I brought you a heart. No reason!'},
- {id:'mossbun',name:'Mossy Bun',cr:'bunny',c:'#c8f0b8',acc:'sprout',item:'none',rar:'common',line:'I ate one clover. It was worth it.'},
- {id:'owlet',name:'Night Owlet',cr:'owl',c:'#d8c6ff',acc:'beanie',item:'lantern',rar:'common',line:'I stayed up just to see your garden.'},
- {id:'lamp',name:'Lamplighter',cr:'firefly',c:'#fff1a8',acc:'none',item:'lantern',rar:'uncommon',line:'I light the path for parts who are scared of the dark.'},
- {id:'pocketbear',name:'Pocket Bear',cr:'bear',c:'#ffcfa8',acc:'bow',item:'teddy',rar:'uncommon',line:'Hugs available. You can ask anytime.'},
- {id:'teahog',name:'Tea Hedgehog',cr:'hedgehog',c:'#ffc2d1',acc:'tophat',item:'coffee',rar:'uncommon',line:'Tea? It is chamomile. Very calming.'},
- {id:'partymochi',name:'Party Mochi',cr:'mochi',c:'#ffd1e6',acc:'party',item:'balloon',rar:'uncommon',line:'Is it your birthday? It is now!'},
- {id:'wishfairy',name:'Wish Fairy',cr:'fairy',c:'#c9f0ff',acc:'crown',item:'wand',rar:'rare',line:'Make a wish for a part who is tired.'},
- {id:'shepherd',name:'Cloud Shepherd',cr:'cloud',c:'#ffffff',acc:'halo',item:'scarf',rar:'rare',line:'I herd worries into soft little clouds.'},
- {id:'moonghost',name:'Moon Ghost',cr:'ghost',c:'#e9e4ff',acc:'witch',item:'lantern',rar:'rare',line:'Boo! Sorry. I am shy too.'},
- {id:'sage',name:'Toadstool Sage',cr:'mushroom',c:'#ff9fb8',acc:'glasses',item:'book',rar:'rare',line:'Every part makes sense once you know its story.'},
- {id:'skydragon',name:'Sky Dragon',cr:'dragon',c:'#8fd8ff',acc:'crown',item:'shield',rar:'legendary',line:'I guard gardens where Self lives. Yours is glowing.'},
- {id:'starwisp',name:'Star Wisp',cr:'wisp',c:'#fff6b0',acc:'halo',item:'wand',rar:'legendary',line:'I only visit when someone is being brave.'},
- {id:'luckycat',name:'Lucky Cat',cr:'kitty',c:'#ffd34d',acc:'goldcrown',item:'bouquet',rar:'legendary',line:'Fortune favors the curious!'}];
+ {id:'teacup',name:'Teacup Turtle',rar:'common',line:'I carry my tea with me. It is always the right temperature.'},
+ {id:'dandelion',name:'Dandelion Puff',rar:'common',line:'Blow on me and make a wish for a tired part.'},
+ {id:'thimble',name:'Thimble Mouse',rar:'common',line:'Small spaces are cozy. Small steps count.'},
+ {id:'acorn',name:'Acorn Sprout',rar:'common',line:'I am going to be a whole tree someday. No rush.'},
+ {id:'gumdrop',name:'Gumdrop Gremlin',rar:'common',line:'I am 90 percent sugar and 10 percent mischief.'},
+ {id:'balloon',name:'Balloon Hamster',rar:'uncommon',line:'I float above it all for a better view.'},
+ {id:'jelly',name:'Lantern Jelly',rar:'uncommon',line:'I glow so the scared parts can find their way.'},
+ {id:'pebble',name:'Pebble Pal',rar:'uncommon',line:'Steady. Mossy. Here for you.'},
+ {id:'whale',name:'Sky Whale',rar:'uncommon',line:'I swim through clouds and hum lullabies.'},
+ {id:'moth',name:'Moon Moth',rar:'rare',line:'I only come out when the garden feels safe.'},
+ {id:'axolotl',name:'Bubble Axolotl',rar:'rare',line:'I live in a bubble of pure calm. Want to borrow it?'},
+ {id:'yeti',name:'Tiny Yeti',rar:'rare',line:'I am big and scary. Just kidding. I brought a snow cone.'},
+ {id:'narwhal',name:'Rainbow Narwhal',rar:'rare',line:'Every part makes sense once you know its story.'},
+ {id:'kitsune',name:'Star Kitsune',rar:'legendary',line:'I guard gardens where Self lives. Yours is glowing.'},
+ {id:'phoenix',name:'Phoenix Chick',rar:'legendary',line:'Even little flames can light the way back home.'},
+ {id:'fawn',name:'Crystal Fawn',rar:'legendary',line:'I only visit when someone is being brave.'}];
 const hashStr=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const seeded=seed=>{let x=hashStr(seed)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%100000)/100000}};
 function visitorFor(day){const r=seeded('visitor'+day),tot=VISITORS.reduce((a,v)=>a+RARITY[v.rar].w,0);let k=r()*tot;for(const v of VISITORS){k-=RARITY[v.rar].w;if(k<=0)return v}return VISITORS[0]}

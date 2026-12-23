@@ -493,7 +493,7 @@ async function maybeWelcome(){if(wbChecked||St.readOnly||St.mode==='loading'||ui
 /* ---------- daily visitor + visitor book ---------- */
 function visitorToday(){return C.visitorFor(ldate())}
 function visitorMet(){return!!(meta().visitors||{})[visitorToday().id]?.days?.includes(ldate())}
-const vSprite=(v,cls='')=>A.creature(v.cr,v.c,v.acc,'joy',{cls:cls||'cr',item:v.item,delay:0});
+const vSprite=(v,cls='')=>A.visitor(v.id,'joy',{cls:cls||'cr',delay:0});
 async function openVisitor(){const v=visitorToday(),R=C.RARITY[v.rar],m=meta(),met=visitorMet(),book=m.visitors||{},first=!book[v.id];sfx('pop');
  modal(`<div class="vtag" style="--rc:${R.c}">${R.n} visitor</div><div class="lsprite vis">${vSprite(v)}</div><h2>${esc(v.name)}</h2><p class="vline">“${esc(v.line)}”</p>${met?`<p class="small">You already said hi today. It's just enjoying your garden now.</p><button class="btn ghost big" data-close>Back to the garden</button>`:`<p class="small">${first?'A new friend for your Visitor Book!':'It came back to see you!'}</p><button class="btn pink big" id="visitAdd">${A.icon('star')} ${first?'Add to my Visitor Book':'Say hi again'} (+${R.pay})</button>`}<button class="btn ghost small" data-go="book">Open the Visitor Book</button>`)}
 function vBook(){const book=meta().visitors||{},n=C.VISITORS.filter(v=>book[v.id]).length;

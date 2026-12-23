@@ -527,6 +527,18 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .bspr svg{width:130px;height:130px}
 .wbz{display:flex;justify-content:center;gap:4px}.wbz>div{position:relative;width:96px}.wbz svg{width:96px;height:96px}
 .wbz .zz{position:absolute;right:4px;top:0;font:800 16px "Baloo 2",sans-serif;color:#7a6bd0;animation:float 2.4s ease-in-out infinite}.wbz .zz i{font-style:normal;font-size:20px}.wbz .zz b{font-size:24px}
+/* visitors */
+.spr.vis .vfloat{animation:vbob 3.2s ease-in-out infinite;animation-delay:var(--d)}
+.spr.vis .vfloat2{animation:vbob 2.6s ease-in-out infinite reverse}
+@keyframes vbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.spr.vis .vsteam{animation:vsteam 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes vsteam{0%,100%{opacity:.5;transform:translateY(2px) scaleY(.9)}50%{opacity:1;transform:translateY(-2px) scaleY(1.08)}}
+.spr.vis .vspin{animation:vspin 18s linear infinite;transform-origin:50px 44px}
+@keyframes vspin{to{transform:rotate(360deg)}}
+.spr.vis .vsway{animation:vsway 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center top}
+@keyframes vsway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.spr.vis .vtwink{animation:twinkle 2.2s ease-in-out infinite}
+.spr.vis .tail{transform-box:fill-box;transform-origin:left center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:380px){.cards{grid-template-columns:minmax(0,1fr)}.herosprite svg{width:100px;height:100px}}
 </style>
@@ -539,6 +551,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="modal" hidden></div>
 <script src="js/sprites.js"></script>
+<script src="js/visitors.js"></script>
 <script src="js/game.js"></script>
 <script src="js/content.js"></script>
 <script src="js/store.js"></script>
