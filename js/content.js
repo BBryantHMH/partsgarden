@@ -51,6 +51,29 @@ const DECOR=[
  {id:'fountain',name:'Fountain',cost:120,desc:'Bubbling by the hollow tree'},
  {id:'rainbow',name:'Rainbow',cost:200,desc:'Arcs across the sky'},
  {id:'balloon',name:'Hot air balloon',cost:260,desc:'Drifts past now and then'}];
+/* Seasonal treasures: never sold. They only come in daily gifts during their season,
+   and once found they come back to the garden every year when their season returns. */
+const SEASONS={winter:{n:'Winter',m:[12,1,2]},spring:{n:'Spring',m:[3,4,5]},summer:{n:'Summer',m:[6,7,8]},fall:{n:'Fall',m:[9,10,11]}};
+const seasonNow=(d=new Date())=>Object.keys(SEASONS).find(k=>SEASONS[k].m.includes(d.getMonth()+1));
+const SEASONAL=[
+ {id:'lanterns',name:'Star lanterns',season:'winter',desc:'Glowing lanterns hung in the trees'},
+ {id:'snowman',name:'Snow buddy',season:'winter',desc:'A small snowman with a big scarf'},
+ {id:'presents',name:'Present pile',season:'winter',desc:'Wrapped surprises by the hollow tree'},
+ {id:'nest',name:'Robin nest',season:'spring',desc:'Three speckled eggs on a branch'},
+ {id:'tulips',name:'Tulip patch',season:'spring',desc:'Candy-colored tulips by the gate'},
+ {id:'boots',name:'Puddle boots',season:'spring',desc:'Yellow rain boots and a splashy puddle'},
+ {id:'bunting',name:'Party bunting',season:'summer',desc:'Paper flags strung through the trees'},
+ {id:'sandcastle',name:'Sandcastle',season:'summer',desc:'With a seashell door'},
+ {id:'lemonade',name:'Lemonade stand',season:'summer',desc:'Pink lemonade, free for parts'},
+ {id:'garland',name:'Leaf garland',season:'fall',desc:'Maple leaves and acorns on a string'},
+ {id:'pumpkins',name:'Pumpkin stack',season:'fall',desc:'Three pumpkins, one with a smile'},
+ {id:'leafpile',name:'Leaf pile',season:'fall',desc:'Perfect for jumping into'}];
+/* Daily gift: usually sunbeams, sometimes a seasonal treasure or a small shop decoration you don't have yet */
+function giftPick(owned=[],d=new Date()){const r=Math.random(),sea=SEASONAL.filter(x=>x.season===seasonNow(d)&&!owned.includes(x.id)),shop=DECOR.filter(x=>x.cost<=80&&!owned.includes(x.id));
+ if(r<.22&&sea.length)return{item:sea[Math.floor(Math.random()*sea.length)].id,kind:'seasonal'};
+ if(r<.32&&shop.length)return{item:shop[Math.floor(Math.random()*shop.length)].id,kind:'shop'};
+ return{amt:giftRoll()}}
+
 /* Special accessories, also bought with sunbeams */
 const PREMIUM=[{id:'goldcrown',name:'Golden crown',cost:150,slot:'head'},{id:'sunnies',name:'Star sunnies',cost:100,slot:'head'},{id:'bouquet',name:'Bouquet',cost:80,slot:'item'}];
 
@@ -92,5 +115,5 @@ const VISITORS=[
 const hashStr=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const seeded=seed=>{let x=hashStr(seed)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%100000)/100000}};
 function visitorFor(day){const r=seeded('visitor'+day),tot=VISITORS.reduce((a,v)=>a+RARITY[v.rar].w,0);let k=r()*tot;for(const v of VISITORS){k-=RARITY[v.rar].w;if(k<=0)return v}return VISITORS[0]}
-window.PGContent={RARITY,VISITORS,visitorFor,seeded,hashStr,THEMES,LESSONS,DECOR,PREMIUM,EARN,earned,balance,giftRoll};
+window.PGContent={SEASONS,seasonNow,SEASONAL,giftPick,RARITY,VISITORS,visitorFor,seeded,hashStr,THEMES,LESSONS,DECOR,PREMIUM,EARN,earned,balance,giftRoll};
 })();
