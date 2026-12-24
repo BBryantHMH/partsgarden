@@ -757,7 +757,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)][0];
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied');return true}catch(e){toast('Couldn\'t copy. Select the text instead.');return false}}
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button,[data-note],[data-visitor],[data-go],[data-part],[data-bm],label[for=imp],#giftTap');if(!b)return;const d=b.dataset,e=ui.enc;
- if(d.go){if(!$('#modal').hidden)closeModal();go(d.go,d.go==='log'?{forPart:''}:d.go==='recap'||d.go==='book'||d.go==='session'?{from:d.from||ui.view}:d.go==='export'?{from2:d.from,to2:d.to}:{});if(d.go==='sos')sfx('soft');return}
+ if(d.go){if(!$('#modal').hidden)closeModal();go(d.go,d.go==='log'?{forPart:''}:d.go==='recap'||d.go==='book'||d.go==='session'?{from:d.from||(ui.view===d.go?'garden':ui.view)}:d.go==='export'?{from2:d.from,to2:d.to}:{});if(d.go==='sos')sfx('soft');return}
 
  if(d.gp!==undefined){const sw=$('#swipe'),k=+d.gp;ui.gp=k;document.querySelectorAll('.pills [data-gp]').forEach(x=>x.setAttribute('aria-selected',+x.dataset.gp===k));sw?.scrollTo({left:k*sw.clientWidth,behavior:'smooth'});return}
  if(d.bm){const k=d.bm,tgt=ui.view==='sos'?ui.sos:ui.view==='encounter'?ui.enc:ui.sd;if(!tgt)return;const L=tgt.body=tgt.body||[];if(k==='whole'){tgt.body=L.includes('whole')?[]:['whole']}else{const w=L.indexOf('whole');if(w>=0)L.splice(w,1);const i=L.indexOf(k);i<0?L.push(k):L.splice(i,1)}sfx('pop');render();return}
@@ -811,7 +811,7 @@ document.addEventListener('click',async ev=>{
  if(b.id==='prDone'){const pr=meta().practice;await saveMeta({practice:{...pr,done:true}});toast('Nice work. Practice cleared.');render();return}
  if(d.sesp){const o=ui.ses,i=o.parts.indexOf(d.sesp);i<0?o.parts.push(d.sesp):o.parts.splice(i,1);render();return}
  if(b.id==='sesSave'){await saveSession();return}
- if(b.id==='dreamSave'){const p=part(ui.partId),t=($('#dreamT').value||'').trim();if(!p||!t)return;await savePart(p,{gift:t,trust:G.trust(p)+5});ui.editDream=false;sfx('chime');toast(`${p.name}'s dream job is saved`);render();return}
+ if(b.id==='dreamSave'){const p=part(ui.partId),t=($('#dreamT').value||'').trim();if(!p)return;if(!t){$('#dreamT').focus();toast('Type its dream job first');return}await savePart(p,{gift:t,trust:G.trust(p)+5});ui.editDream=false;sfx('chime');toast(`${p.name}'s dream job is saved`);render();return}
  if(b.id==='dreamEdit'){ui.editDream=true;render();return}
  if(d.remlbl){St.setting('remLabel',d.remlbl);render();return}
  if(d.remrep){St.setting('remRep',d.remrep);render();return}
@@ -840,7 +840,7 @@ document.addEventListener('click',async ev=>{
  /* plant */
  if(d.tab){ui.tab=d.tab;ui.own=$('#ownname')?.value||'';render();return}
  if(d.pick){newDraft(d.pick,d.ptype);return}
- if(b.id==='ownGo'){const n=$('#ownname').value.trim();if(!n){$('#ownname').focus();return}newDraft(n,'Unsure');return}
+ if(b.id==='ownGo'){const n=$('#ownname').value.trim();if(!n){$('#ownname').focus();toast('Type a name first, or pick one above');return}newDraft(n,'Unsure');return}
  if(b.id==='pvb'){ui.pv=(ui.pv||0)+1;render();return}
  if(d.bc){ui.draft.creature=d.bc;render();return}
  if(d.bcol){ui.draft.color=d.bcol;render();return}
@@ -867,7 +867,7 @@ document.addEventListener('click',async ev=>{
  if(d.c){const v=+d.v;ui.sc.scores[d.c]=ui.sc.scores[d.c]===v?v-1:v;render();return}
  if(b.id==='saveSelf'){if(!Object.keys(ui.sc.scores).length){toast('Tap a few numbers first');return}const r=b.getBoundingClientRect(),lvB=selfLvNow();await St.put('selfchecks',{id:uid(),date:ldt(),scores:ui.sc.scores,note:ui.sc.note});setTimeout(()=>reward(r,C.EARN.selfcheck,lvB),50);ui.sc=null;toast('Check-in saved. The sun shines a little brighter.');render();return}
  /* prep */
- if(b.id==='addq'){const t=$('#newq').value.trim();if(!t)return;await St.put('questions',{id:uid(),text:t,done:false,created:isoNow()});render();$('#newq')?.focus();return}
+ if(b.id==='addq'){const t=$('#newq').value.trim();if(!t){$('#newq').focus();toast('Type something to bring up first');return}await St.put('questions',{id:uid(),text:t,done:false,created:isoNow()});render();$('#newq')?.focus();return}
  if(b.id==='copyPrep'){copy(prepText());return}
  /* settings */
  if(b.id==='copyGarden'){const code=await gardenCode();const out=$('#gardenOut');let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}
