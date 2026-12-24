@@ -815,7 +815,7 @@ document.addEventListener('click',async ev=>{
  if(b.id==='dreamEdit'){ui.editDream=true;render();return}
  if(d.remlbl){St.setting('remLabel',d.remlbl);render();return}
  if(d.remrep){St.setting('remRep',d.remrep);render();return}
- if(d.close){closeModal();return}
+ if(d.close!==undefined){closeModal();return}
  if(b.id==='quickTend'){const ps=parts().filter(p=>!p.free);const top=ps.sort((x,y)=>G.activation(y)-G.activation(x))[0];const pk=top&&G.activation(top)>0?top:rnd(ps.length?ps:parts());if(pk)startTend(pk.id);return}
  if(d.lesson){go('lesson',{lid:d.lesson,page:'read'});return}
  if(b.id==='lessonRead'){const m=meta(),r=b.getBoundingClientRect(),lvB=selfLvNow();if(!m.lessons[ui.lid]){m.lessons[ui.lid]='read';await saveMeta({lessons:m.lessons});reward(r,C.EARN.lesson,lvB)}ui.page='quiz';ui.ans=null;render();return}
