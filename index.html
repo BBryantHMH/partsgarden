@@ -561,6 +561,12 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .bodycheck .chips{gap:6px}.bodycheck .chip{min-height:36px;padding:4px 11px;font-size:14px}.bodycheck.done{background:linear-gradient(135deg,#fff,#effcf6)}
 .practice{background:linear-gradient(135deg,#fffbea,#fff)}.practice p{margin:4px 0}
 .dream{background:linear-gradient(135deg,#f1e9ff,#fff4fa)}.dream h3{display:flex;align-items:center;gap:6px}
+/* next task prompt */
+#nextq{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-radius:22px;background:linear-gradient(135deg,#fff,#fff0f8);box-shadow:0 14px 30px -12px #6b3fd099,inset 0 0 0 2px #ffd6e8;transform:translateY(160%);opacity:0;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .25s;pointer-events:none;max-width:520px;margin:0 auto}
+#nextq.show{transform:none;opacity:1;pointer-events:auto}
+#nextq .nqtxt{flex:1;display:flex;flex-direction:column;line-height:1.25}#nextq .nqtxt b{font:800 17px "Baloo 2",sans-serif;display:flex;align-items:center;gap:4px}#nextq .nqtxt span{font-size:14px;font-weight:700;opacity:.75}
+#nextq .btn{white-space:nowrap;padding:10px 14px;min-height:44px}
+#nextq .nqx{border:0;background:none;font-size:24px;line-height:1;color:#9a8cc0;padding:4px 6px;cursor:pointer;min-height:44px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:380px){.cards{grid-template-columns:minmax(0,1fr)}.herosprite svg{width:100px;height:100px}}
 </style>
